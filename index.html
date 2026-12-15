@@ -3,20 +3,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101315">
-<meta name="description" content="选一套牌，和电脑决战三局。五个阵营、十套牌组，手机和电脑都能玩。">
+<meta name="description" content="五个阵营、二十套流派。创建房间邀请好友，或独自挑战二十位对手。">
+<meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="暮境战旗">
 <meta property="og:title" content="暮境战旗 · 三排卡牌对战">
-<meta property="og:description" content="五个阵营，十套牌组。打开就能和电脑对战。">
+<meta property="og:description" content="选一套流派，点开邀请与朋友对战，或挑战二十套电脑牌组。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%23132333' width='64' height='64' rx='13'/%3E%3Cpath d='M9 10H55L50 43L32 57L14 43ZM32 8V48M17 19L32 28L47 19M18 31L32 40L46 31' fill='none' stroke='%23e9c47e' stroke-width='3'/%3E%3C/svg%3E">
-<title>暮境战旗 · 单人对战</title>
+<title>暮境战旗 · 好友对战与单人挑战</title>
 <style>.realm{background-image:url(./realm.jpg)}
 .banners{background-image:url(./banners.jpg)}
 .guild{background-image:url(./guild.jpg)}
 .wild{background-image:url(./wild.jpg)}
 .frost{background-image:url(./frost.jpg)}
 .rewards{background-image:url(./rewards.jpg)}
+.victors{background-image:url(./victors.jpg)}
 *{box-sizing:border-box}
 :root{color-scheme:dark;--gold:#e9c47e;--pale:#faebc8;--ink:#0b1014;--sub:#c7c1b4;--line:#d5b27457;--panel:#0b1319ed;--serif:"STZhongsong","Songti SC","Noto Serif SC","SimSun",serif;--ui:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;--head:clamp(60px,9vh,92px)}
 body{margin:0;color:#fff5dc;background:#0a1014;font:15px/1.55 var(--ui);-webkit-font-smoothing:antialiased}
@@ -671,6 +673,109 @@ button{touch-action:manipulation}
  .sidehead h3{display:none}
  .buttons:has(.cancel) .compact-hint{display:none}
 }
+
+/* Paired launch buttons and a shared, blind preset selection for friend matches. */
+.victors{background-size:500% 200%;transform:scale(1.04)}
+.lobby .loadout{width:min(var(--size),1180px);gap:clamp(16px,3vw,48px);align-items:center}
+.deck-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px}
+.deck-tabs button{min-height:37px;padding:5px 2px;font-size:14px}
+.deck-tabs button em{font-size:9px}
+.launches{display:grid;gap:10px;align-self:center}
+.launches .start{font-size:clamp(17px,2.3vh,24px);height:clamp(41px,5.4vh,58px)}
+.friend-launch{display:flex;min-height:48px;gap:11px;padding:9px 10px;
+ background:linear-gradient(170deg,#27485b,#102634);color:#f4dea8;font:600 18px var(--serif);letter-spacing:.1em;
+ border:1px solid #c6a777;box-shadow:inset 0 0 0 3px #0b1922,inset 0 0 0 4px #c6a77758,0 4px 12px #0004}
+.friend-launch:hover{filter:brightness(1.2)}
+.launches .launch{margin:0}
+.friends{--rw:min(92vw,646px)}
+.room-screen{width:var(--rw);margin:0 auto;min-height:calc(100svh - var(--head));padding:16px 0 max(24px,env(safe-area-inset-bottom));
+ display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:clamp(12px,2.2vh,24px);text-align:center}
+.duo,.room-actions,.room-factions,.invitation>div,.specialty>div{display:flex;align-items:center;justify-content:center}
+.duo{gap:26px;padding:14px 3%;background:linear-gradient(90deg,transparent,#10232eda 25%,#1a2025dc 50%,#281f21dc 75%,transparent);
+ border-block:1px solid var(--line)}
+.duo>div{flex:1;display:grid;justify-items:center;gap:4px}
+.duo .thumb{width:70px;height:86px;box-shadow:0 2px 9px #0008;margin-bottom:3px}
+.duo .vacant{display:grid;place-items:center;background:linear-gradient(145deg,#45383b,#211c22);color:#d5b991;outline:1px solid var(--line);outline-offset:-5px}
+.duo .meeting strong{font:italic 35px Georgia,serif;color:var(--gold);text-shadow:0 3px 12px black}
+.meeting small,.duo small{color:var(--sub)}
+.duo .ready{color:#a1dfb6}
+.invitation{padding:14px 18px 18px;background:#112832df;border:1px solid #a1c8d968}
+.invitation p{color:#f5e6c4;font-size:15px;margin:0 0 10px}
+.invitation>div{gap:8px}
+#invitation{font:16px/1.4 var(--ui);color:#d6cdb9;background:#071219;border:1px solid var(--line);min-width:0;flex:1;padding:9px 10px}
+.copyinvite{color:#ffdc99;background:#473a2c;border:1px solid #bc985d;padding:8px 15px;min-height:43px;white-space:nowrap}
+.roster{background:#0b1117de;border:1px solid #d0af7759}
+.room-factions button{flex:1;gap:5px;padding:12px 1px;color:var(--sub);min-height:44px}
+.room-factions button.on{color:var(--gold)}
+.room-factions button.on:disabled{opacity:1}
+.roster .deck-tabs{grid-template-columns:repeat(4,1fr);border-inline:0}
+.roster .deck-tabs button{min-height:45px}
+.specialty{text-align:left;padding:14px 19px}
+.specialty>div{justify-content:space-between}
+.specialty p{font-size:14px;margin:4px 0}
+.specialty small{color:var(--gold)}
+.room-actions{gap:12px}
+.room-actions button{min-height:50px;flex:1}
+.room-actions .gold{flex:1.6;font-size:18px}
+.room-actions .gold:disabled{opacity:.82}
+.room-tip,.slow-link{font-size:13px;color:#d2c5aa}
+.slow-link{color:var(--gold)}
+.net-dot{color:#aceaaf}
+.net-dot.away{color:#ffbb74}
+.net-state{font-size:13px}
+@media(min-width:731px) and (max-width:980px){
+ .lobby .loadout{grid-template-columns:1fr 186px 1fr}
+ .loadout .deck-tabs button{font-size:13px}
+}
+@media(max-width:730px) and (orientation:portrait){
+ .lobby .loadout{gap:10px;width:min(91vw,480px)}
+ .launches{order:3;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+ .launches .launch{width:100%;order:0}
+ .launches .start,.friend-launch{font-size:clamp(15px,4.3vw,19px);gap:6px;letter-spacing:.04em;padding:3px;min-height:41px}
+ .friend-launch{min-height:49px;height:100%}
+ .loadout .deck-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .loadout .deck-tabs button,.roster .deck-tabs button{font-size:clamp(12px,3.5vw,15px);padding:6px 0;gap:0;white-space:nowrap}
+ .loadout .pick:last-child .eyeline .text-btn{display:none}
+ .friends .brand small{display:none}
+ .friends .quiet{width:35px}
+ .friends .quiet span{display:none}
+ .room-screen{min-height:calc(100dvh - var(--head) - env(safe-area-inset-top));padding-top:5px;gap:clamp(10px,1.7dvh,18px)}
+ .room-screen h1{font-size:26px}
+ .duo{gap:4px;padding:11px 0}
+ .duo .thumb{width:51px;height:60px}
+ .duo b,.duo small{font-size:13px}
+ .duo .meeting strong{font-size:28px}
+ .duo>.meeting{flex:1.2}
+ .invitation{padding:11px 10px}
+ .invitation p,.specialty p{font-size:13px;line-height:1.6}
+ .room-factions button{display:flex;flex-direction:column;gap:3px;padding:9px 0;font-size:clamp(12px,3.27vw,15px)}
+ .specialty{padding:10px 13px}
+ .specialty small{font-size:12px}
+ .copyinvite,.room-actions button{padding:7px 9px;gap:4px;font-size:14px}
+ .room-tip{font-size:12px}
+ .room-actions .gold{font-size:17px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .lobby .loadout{width:94%;gap:10px}
+ .loadout .deck-tabs button{font-size:12px;min-height:27px;padding:1px}
+ .launches{gap:4px}
+ .launches .start,.friend-launch{font-size:15px;gap:6px;min-height:31px;height:31px;padding:1px}
+ .lobby .eyeline,.lobby .text-btn{font-size:11px}
+ .lobby .footline{display:none}
+ .room-screen{gap:9px;padding-top:4px}
+ .duo{padding:5px}
+ .duo .thumb{display:none}
+ .duo .meeting strong{font-size:21px}
+ .room-screen h1{font-size:20px}
+ .room-screen .room-tip,.specialty p,.invitation p{font-size:13px}
+ .room-actions button,.room-factions button,.roster .deck-tabs button{min-height:37px;padding:4px 1px;font-size:14px}
+ .invitation,.specialty{padding:8px}
+}
+@media(max-width:369px){
+ .room-tip{font-size:11px}
+ .copyinvite svg,.friend-launch svg,.launches .start svg{display:none}
+ .room-screen h1{font-size:22px}
+}
 </style></head>
 <body><div class="realm backdrop"></div>
 <main id="root"></main><div id="modal"></div><div id="toast" role="status"></div>
@@ -794,29 +899,62 @@ const lists = [
   ["雪原同袍","长冬之王","将双方弃牌堆的普通单位洗回各自牌库","岸卫3 鸣角人2 造船匠2 船医2 雪原向导2 远航船2 银冠领航员 冬魂先知 逐日者 疏星客 草药师 巡回艺人 驿道旅人2 烬衣客 号角 诱饵 暴雨 晴天 灼烧","同袍尽量成组留，留意能被医生唤回的单位。"],
   ["船队援军","白帆总督","从己方弃牌堆取回一张普通单位","岸卫2 鸣角人 造船匠3 船医2 雪原向导2 远航船2 银冠领航员 冬魂先知 逐日者 疏星客 草药师 垒石匠2 驿道旅人2 烬衣客 号角2 诱饵 霜冻 晴天","留能配合的造船匠和一张晴天，避免同时抽到过多医生。"]
 ]
-const decks=lists.map(([name,leader,ability,list,tip],i)=>{
-  const group=Math.floor(i/2)
-  const cards=list.split(' ').flatMap(item=>{
+function expand(list){
+  return list.split(' ').flatMap(item=>{
     const [,key,q]=item.match(/^(\D+)(\d*)$/)
     if (!faces[key]) throw Error(key)
     return Array(Number(q)||1).fill(key)
   })
-  return {name,leader,ability,tip,group,cards,index:i,portrait:[5,0,1,6,2,7,8,3,4,9][i]}
+}
+// Preserve the ten original deals for saved matches. A preset can now share a leader.
+const classicDecks=lists.map(([name,leader,ability,list,tip],i)=>{
+  return {name,leader,ability,tip,group:Math.floor(i/2),cards:expand(list),index:i,leaderId:i,portrait:[5,0,1,6,2,7,8,3,4,9][i]}
 })
+const styles=[
+  [0,"近战同袍","灰披卫3 钟楼卫2 执旗人2 巡城人 铜冠卫长 商路密使 钟楼医官 松岭斥候2 铸钟匠2 逐日者 疏星客 巡回艺人 烬衣客 驿道旅人 草药师 钟楼医官 号角2 诱饵 暴雨 灼烧","同袍留对子，先用散兵逼出天气，领袖清场留给决胜局。"],
+  [1,"攻城士气","炉城工班2 工地领班2 窑场学徒2 铸钟匠2 石拱营2 垒石匠2 巡城人2 传声学徒 松岭斥候2 钟楼医官 驿道旅人 逐日者 疏星客 草药师 霜冻 浓雾 晴天 诱饵 灼烧","留攻城同袍和晴天，等攻城单位铺好再用领袖。"],
+  [2,"间谍卡差","抄经人 银面使 地契官 面具医官 宫廷侍医 缄默卫2 灰衣随从 黑石护卫 夜鸦执政官 黑石护卫 巡夜人2 长阶工团 黑塔守望者2 回廊书记2 逐日者 疏星客 草药师 烬衣客 诱饵2 灼烧 晴天 霜冻","留间谍，优先获取手牌优势。诱饵可以收回对面派来的间谍。"],
+  [3,"医生复用","面具医官2 宫廷侍医2 草药师 缄默卫2 黑石护卫 灰衣随从 巡夜人2 回廊书记2 长阶工团2 钟摆工团2 烬衣客 夜鸦执政官 逐日者 疏星客 驿道旅人 诱饵2 晴天 灼烧 浓雾","留一名医生，先送有用的单位进弃牌堆，随后复活。"],
+  [4,"近战集合","石背狼2 冬穴蛛3 苔角鹿2 岩洞长老2 穴熊2 霜牙兽王 负石兽2 穿山兽 垒石匠 岩隼 疏星客 巡回艺人 草药师 驿道旅人2 晴天 浓雾 诱饵 暴雨 霜冻","每种集合只留一张，留意对面霜冻，领袖号角留到最后。"],
+  [5,"双排分兵","石背狼3 翡翠鸦3 夜枭2 鸣风鸟2 岩隼2 白翼王 霜牙兽王 负石兽 穿山兽3 驿道旅人2 草药师 逐日者 霜冻 灼烧 暴雨 晴天 号角2 诱饵","近远各留一组入口，用领袖从牌库打出最有利的天气。"],
+  [6,"机动天气","山径向导2 栗林信差2 驿道旅人2 树庭医师2 叶冠女王 山径向导 栗林信差 雁阵哨3 桦林客3 红枝长老 疏星客 逐日者 草药师 烬衣客 霜冻 号角2 诱饵 灼烧","先把霜冻换回牌库，机动单位避开天气，留一张号角。"],
+  [7,"远程号角","雁阵哨3 霜林歌者2 踏枝客2 春狩官2 山径向导2 栗林信差2 树庭医师2 桦林客3 烬衣客 叶冠女王 疏星客 逐日者 霜冻 晴天 诱饵 灼烧","留一个远程集合入口和士气牌，机动单位也能吃到号角。"],
+  [8,"雪原同袍","岸卫3 雪原向导 驿道旅人 造船匠3 船医2 雪原向导2 远航船2 银冠领航员 冬魂先知 逐日者 疏星客 草药师 远航船 垒石匠 烬衣客 号角2 晴天 灼烧","两类同袍都尽量留对子。第三局会返场，谨慎发动洗牌领袖。"],
+  [9,"船队援军","岸卫2 鸣角人 造船匠2 船医2 雪原向导2 远航船 鸣角人 银冠领航员 冬魂先知 远航船 疏星客 草药师 垒石匠2 驿道旅人2 雪原向导 巡回艺人 号角 浓雾 霜冻 晴天 暴雨","留成对的造船匠，后两局用领袖回收弃牌补足同袍。"],
+  [0,"晴空双线","灰披卫3 炉城工班3 钟楼医官 草药师 商路密使 铜冠卫长 疏星客 逐日者 烬衣客 松岭斥候2 驿道旅人2 工地领班 执旗人 铸钟匠2 松岭斥候 霜冻 诱饵 号角2 灼烧","两排各留一对同袍，用天气迫使对手停手，再用领袖清场。"],
+  [1,"密使回收","商路密使 钟楼医官 草药师 烬衣客 垒石匠 疏星客 铜冠卫长 松岭斥候 驿道旅人 炉城工班2 铸钟匠2 巡城人2 传声学徒2 石拱营2 工地领班 驿道旅人2 诱饵3 灼烧 浓雾 晴天","起手留密使和一张诱饵，复用医生或烬衣客，末局靠攻城。"],
+  [2,"黑塔重兵","银面使 抄经人 夜鸦执政官 黑塔守望者2 黑石护卫2 长阶工团2 烬衣客 黑塔守望者 垒石匠2 巡夜人2 回廊书记2 面具医官 宫廷侍医 逐日者 疏星客 草药师 号角2 晴天 诱饵2 灼烧","把重兵分开打，侦察后决定是否继续投入攻城排。"],
+  [3,"灰烬伏击","缄默卫2 灰衣随从2 回廊书记2 巡夜人2 夜鸦执政官 黑石护卫2 宫廷侍医 面具医官 黑塔守望者 长阶工团 钟摆工团2 烬衣客 逐日者 疏星客 黑塔守望者 抄经人 灼烧2 诱饵 晴天 暴雨","先打英雄躲过灼烧，敌方高点入墓后再用领袖取回。"],
+  [5,"风暴兽群","夜枭2 翡翠鸦3 石背狼2 鸣风鸟2 岩隼2 霜牙兽王 白翼王 疏星客 逐日者 负石兽2 穴熊2 草药师 驿道旅人 负石兽 霜冻 暴雨 晴天 号角 诱饵","先放飞鸟，领袖压低地面战力，后手用号角扩大优势。"],
+  [4,"深穴余烬","冬穴蛛3 石背狼2 穴熊 穴熊 岩洞长老2 烬衣客 巡回艺人 驿道旅人2 穿山兽2 负石兽2 草药师 逐日者 霜牙兽王 穿山兽 岩隼 诱饵 灼烧 浓雾 暴雨 霜冻 晴天","用小型兽群诱出对面大牌，以灼烧和诱饵反打，留下单位跨局。"],
+  [6,"林海突袭","雁阵哨3 桦林客3 霜林歌者 踏枝客3 叶冠女王 树庭医师2 山径向导2 松针守望 红枝长老 红枝长老 逐日者 疏星客 草药师 烬衣客 号角2 霜冻 诱饵 灼烧","两组集合各留一张，先铺近战，下一局用霜冻和远程收尾。"],
+  [7,"林间医队","树庭医师2 草药师 春狩官 红枝长老 松针守望2 山径向导2 栗林信差2 叶冠女王 逐日者 疏星客 踏枝客2 雁阵哨3 霜林歌者2 烬衣客 诱饵2 晴天 灼烧 霜冻","留一名医生，诱饵回收医生，再次复活士气单位或高点牌。"],
+  [9,"冰原游猎","岸卫2 造船匠 鸣角人 雪原向导2 驿道旅人2 船医2 冬魂先知 银冠领航员 远航船 疏星客 垒石匠2 远航船2 远航船 巡回艺人 鸣角人 草药师 霜冻 浓雾 暴雨 诱饵 灼烧 晴天","留机动牌，等对手集中一排再用天气，领袖回收适合当局的单位。"],
+  [8,"极昼战歌","岸卫3 鸣角人3 巡回艺人2 造船匠3 船医2 草药师 冬魂先知 银冠领航员 逐日者 疏星客 垒石匠 雪原向导2 烬衣客 号角2 诱饵 晴天 灼烧","士气和号角留给近战排。先灼烧对方高点，再打出自己的同袍。"],
+]
+const decks=styles.map(([leaderId,name,list,tip],index)=>({
+  ...classicDecks[leaderId],index,name,tip,cards:expand(list)
+}))
+const leaderOf=p=>decks[p.index].leaderId
 // The position in this array identifies the opponent's preset, not the player's deck.
 const prizes=[
   ['报钟人',0,3,'士气'],['穹顶大师',2,8,'英雄'],
   ['银面信使',0,4,'间谍'],['紫晶医师',1,6,'英雄医生'],
   ['雾林猞猁',3,6,'机动'],['金羽狮鹫',1,9,'英雄'],
   ['枫桥隐士',0,4,'近战灼烧'],['绯叶旗手',1,4,'士气'],
-  ['极昼歌者',1,4,'士气'],['冰原寻路人',3,6,'机动']
+  ['极昼歌者',1,4,'士气'],['冰原寻路人',3,6,'机动'],
+  ['熔铜匠师',2,4,'士气'],['城门统领',0,8,'英雄'],
+  ['藏卷人',1,4,'医生'],['月影使',0,5,'间谍'],
+  ['赤角山猫',0,6,'近战灼烧'],['雪羽鸮',1,7,'英雄'],
+  ['秋林鹰使',3,7,'机动'],['赤松药师',0,4,'医生'],
+  ['霜湾斥候',3,7,'机动'],['老舵手',2,4,'士气']
 ].map(([name,row,power,kind],opponent)=>{
   const side=decks[opponent].group
   return faces[name]={name,row,power,hero:kind.includes('英雄'),skill:kind.replace('英雄',''),
-    side,opponent,art:75+side+5*(opponent%2)}
+    side,opponent,art:75+10*Math.floor(opponent/10)+side+5*(opponent%2)}
 })
 const owned={}
-for(const d of decks) for(const name of d.cards)
+for(const d of [...classicDecks,...decks]) for(const name of d.cards)
   owned[name]=Math.max(owned[name]||0,d.cards.filter(n=>n===name).length)
 for(const c of prizes)owned[c.name]=1
 function validDeck(d,collection=owned){
@@ -894,7 +1032,7 @@ function swap(g,i,id){
 }
 function begin(g,first=0){
   if(g.phase!=='swap')return
-  if(g.chooser===0)g.starter=first===1?1:0
+  if(g.chooser>=0)g.starter=first===1?1:0
   g.phase='play'
   g.returnTo=g.starter
   note(g,party(g.starter)+'先手')
@@ -961,20 +1099,20 @@ function legal(g){
   }
   if(!p.used) {
     const call={kind:'leader'}
-    const hr={1:2,4:0,7:1}[p.index]
+    const id=leaderOf(p),hr={1:2,4:0,7:1}[id]
     if(hr!==undefined){
       if(!p.horns[hr])out.push({...call,row:hr})
-    }else if(p.index===3||p.index===9){
-      for(const c of (p.index===3?enemy:p).grave.filter(ordinary))out.push({...call,target:c.id})
-    }else if(p.index===5||p.index===6){
+    }else if(id===3||id===9){
+      for(const c of (id===3?enemy:p).grave.filter(ordinary))out.push({...call,target:c.id})
+    }else if(id===5||id===6){
       const seen=new Set()
       for(const c of p.pile) {
-        if((p.index===5?spells.slice(0,4).includes(c.name):c.name==='霜冻')&&!seen.has(c.name)){
+        if((id===5?spells.slice(0,4).includes(c.name):c.name==='霜冻')&&!seen.has(c.name)){
           out.push({...call,target:c.id})
           seen.add(c.name)
         }
       }
-    }else if(p.index!==2||enemy.hand.length)out.push(call)
+    }else if(id!==2||enemy.hand.length)out.push(call)
   }
   return out
 }
@@ -1035,7 +1173,7 @@ function leader(g,i,a){
   const p=g.p[i],o=g.p[1-i]
   p.used=true
   note(g,party(i)+'发动「'+decks[p.index].leader+'」')
-  switch(p.index){
+  switch(leaderOf(p)){
     case 0: cast(g,i,{name:'晴天'}); break
     case 1: case 4: case 7: p.horns[a.row]=true; break
     case 2:
@@ -1043,7 +1181,7 @@ function leader(g,i,a){
       note(g,party(i)+'查看了对方的 '+g.reveal.cards.length+' 张手牌')
       break
     case 3: case 9: {
-      const c=remove((p.index===3?o:p).grave,a.target)
+      const c=remove((leaderOf(p)===3?o:p).grave,a.target)
       p.hand.push(c)
       note(g,party(i)+'取回「'+c.name+'」')
       break
@@ -1179,6 +1317,7 @@ function concede(g,i=0){
 
 
 
+
 function redrawBot(g,i){
   const p=g.p[i]
   while(p.swaps<2){
@@ -1186,10 +1325,10 @@ function redrawBot(g,i){
     const count=p.hand.filter(c=>c.spell).length
     function priority(c){
       if(c.skill==='集合'&&copies(c)>1)return 20
-      if(c.name==='霜冻'&&p.index===6)return 15
+      if(c.name==='霜冻'&&leaderOf(p)===6)return 15
       if(c.spell&&copies(c)>1)return 12
       if(c.spell&&count>2)return c.name==='诱饵'?5:9
-      if(c.name==='晴天'&&p.index===0)return 8
+      if(c.name==='晴天'&&leaderOf(p)===0)return 8
       if(c.skill==='医生'&&p.hand.filter(q=>q.skill==='医生').length>1)return 6
       if(!c.skill&&!c.hero&&c.power<5)return 4
       return 0
@@ -1229,9 +1368,10 @@ function value(g,a,i,depth=0){
     rating+=Math.max(0,...more)
   }
   if(a.kind==='leader'){
-    rating+=(p.index===3||p.index===9)?(p.index===3?o:p).grave.find(t=>t.id===a.target).power+5:0
-    if(p.index===2)rating=3
-    if(p.index===8)rating=o.grave.length>p.grave.length+2?3:-5
+    const id=leaderOf(p)
+    rating+=(id===3||id===9)?(id===3?o:p).grave.find(t=>t.id===a.target).power+5:0
+    if(id===2)rating=3
+    if(id===8)rating=o.grave.length>p.grave.length+2?3:-5
   }
   if(c?.skill==='间谍')rating+=(kept+1)*(final?7:11)
   if(c?.skill==='同袍'&&me.hand.some(z=>z.name===c.name))rating+=6
@@ -1373,14 +1513,14 @@ function guide(c,g,mode,id){
 
 
 
-// Keep rewards out of the battle engine. All ten original lists remain available.
+// Keep rewards out of the battle engine. Each challenge owns a stable preset ID.
 function inventory(won){
   const counts={...owned}
   for(const c of prizes)if(!won.includes(c.opponent))counts[c.name]=0
   return counts
 }
 function newRecord(deck,opponent,slot,stamp=Date.now()){
-  return {version:1,stamp,slot,opponent,first:0,
+  return {version:2,stamp,slot,opponent,first:0,enemy:{index:opponent,cards:[...decks[opponent].cards]},
     deck:{index:deck.index,cards:[...deck.cards]},events:[]}
 }
 function advance(state,e){
@@ -1402,12 +1542,14 @@ function advance(state,e){
 // A deal and verified actions reconstruct the board, including automatic draws,
 // leader state, both players' redraws and pending choices during a revival.
 function replay(record,collection,limit=Infinity){
-  if(!record||record.version!==1||!Number.isSafeInteger(record.stamp)||
+  if(!record||![1,2].includes(record.version)||!Number.isSafeInteger(record.stamp)||
     !Number.isInteger(record.slot)||!decks[record.slot]||
     !Number.isInteger(record.opponent)||!decks[record.opponent]||
     ![0,1].includes(record.first)||!Array.isArray(record.events)||record.events.length>300||
     !validDeck(record.deck,collection)||decks[record.slot].group!==decks[record.deck.index].group)return null
-  const state=createGame(record.deck,decks[record.opponent],record.stamp)
+  const enemy=record.version===1?classicDecks[record.opponent]:record.enemy
+  if(!validDeck(enemy)||enemy.index!==record.opponent)return null
+  const state=createGame(record.deck,enemy,record.stamp)
   redrawBot(state,1)
   for(const e of record.events.slice(0,limit))if(!advance(state,e))return null
   return state
@@ -1433,11 +1575,438 @@ function finishRecord(journal,record,g){
 
 
 
+// Each participant owns only their own append-only stream. Apply verified moves in turn order.
+// A disconnected seat can catch up from the two streams without trusting a remote board.
+const moveKeys=['kind','id','row','target','first','round']
+function canonicalMove(m){
+  if(!m||typeof m!=='object'||!['swap','begin','play','leader','pass','revive','next'].includes(m.kind))throw Error('非法动作')
+  const out={kind:m.kind}
+  for(const k of moveKeys.slice(1))if(m[k]!==undefined){
+    if(!Number.isSafeInteger(m[k])||m[k]<0||m[k]>200)throw Error('动作参数无效')
+    out[k]=m[k]
+  }
+  return out
+}
+function extendMoves(before,next){
+  if(!Array.isArray(next)||next.length>180||next.length<before.length)throw Error('行动序列无效')
+  const list=next.map(canonicalMove)
+  if(before.some((e,i)=>JSON.stringify(e)!==JSON.stringify(list[i])))throw Error('已确认的出牌发生变化')
+  return list
+}
+const swapSeed=(seed,seat)=>(seed^(seat?0xf2b74d13:0x63891ead))>>>0||13
+function duelBoard(picks,seed,lists,forfeit=-1){
+  if(picks.some(i=>!Number.isInteger(i)||!decks[i]))throw Error('未知预组')
+  const board=createGame(decks[picks[0]],decks[picks[1]],seed)
+  const cursor=[0,0],sent=[false,false]
+  const peek=i=>lists[i][cursor[i]]
+  const take=i=>lists[i][cursor[i]++]
+  const requireMove=ok=>{if(!ok)throw Error('此时不能进行这个操作')}
+  // Independent swap randomness guarantees that the order of arrivals never changes a hand.
+  const original=board.seed
+  for(const i of [0,1]){
+    board.seed=swapSeed(original,i)
+    while(peek(i)?.kind==='swap')requireMove(swap(board,i,take(i).id))
+    if(peek(i)?.kind==='begin'){
+      const first=take(i).first
+      requireMove(first===0||first===1)
+      sent[i]=true
+      if(board.chooser===i)board.starter=first===0?i:1-i
+    }
+  }
+  board.seed=original
+  if(sent.every(Boolean)){
+    begin(board,board.starter)
+    sent.fill(false)
+    while(board.phase!=='over'){
+      if(board.phase==='round'){
+        for(const i of [0,1])if(peek(i)?.kind==='next'){
+          requireMove(take(i).round===board.round)
+          sent[i]=true
+        }
+        if(!sent.every(Boolean))break
+        sent.fill(false)
+        nextRound(board)
+      }else{
+        const i=board.turn
+        if(!peek(i))break
+        requireMove(act(board,take(i)))
+      }
+    }
+  }
+  requireMove(!peek(0)&&!peek(1))
+  if(forfeit>=0&&board.phase!=='over')concede(board,forfeit)
+  return {board,sent}
+}
+
+// The renderer always sees local player 0. Never put hidden hands or deck order into the UI.
+function seatView(board,seat){
+  const index=i=>i<0||i==null?i:i^seat
+  const b={...board}
+  delete b.seed
+  const own=board.p[seat],other=board.p[1-seat]
+  b.p=[{...own,pile:own.pile.slice().sort((a,b)=>a.art-b.art)},
+    {...other,hand:Array.from(other.hand,()=>({})),pile:Array.from(other.pile,()=>({}))}]
+  for(const key of ['starter','turn','returnTo','chooser','winner'])b[key]=index(board[key])
+  b.pending=board.pending.map(j=>({...j,i:index(j.i)}))
+  b.reveal=board.reveal?.i===seat?{...board.reveal,i:0}:null
+  if(seat){
+    b.history=board.history.map(r=>({totals:[...r.totals].reverse(),winner:index(r.winner)}))
+    b.log=board.log.map(({round,msg})=>({round,msg:msg.replace(/对手|我方/g,v=>v==='我方'?'对手':'我方')
+      .replace(/^(\d+) 比 (\d+)/,'$2 比 $1')}))
+  }
+  return b
+}
+const utf8=new TextEncoder()
+const decodeText=new TextDecoder()
+function base64url(data){
+  return btoa(String.fromCharCode(...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+}
+function unbase64(text){
+  return Uint8Array.from(atob(text.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
+}
+const randomKey=(n=16)=>base64url(crypto.getRandomValues(new Uint8Array(n)))
+async function digest(text){
+  return new Uint8Array(await crypto.subtle.digest('SHA-256',utf8.encode(text)))
+}
+async function pledge(scope,seat,pick,nonce){
+  return base64url(await digest(JSON.stringify([scope,seat,pick,nonce])))
+}
+function emptySeat(){return {commit:'',moves:[],open:null,quit:false,again:false}}
+class Duel {
+  constructor(room,seat,cache){
+    this.room=room
+    this.seat=seat
+    this.epoch=cache?.epoch||1
+    this.players=cache?.players||[emptySeat(),emptySeat()]
+    this.seed=cache?.seed||0
+    this.update()
+  }
+  get self(){return this.players[this.seat]}
+  get peer(){return this.players[1-this.seat]}
+  get scope(){return this.room+'/'+this.epoch}
+  get waiting(){return this.sent?.[this.seat]||false}
+  cache(){return {epoch:this.epoch,players:this.players,seed:this.seed}}
+  // Commit before revealing either deck. Both independent contributions determine the deal.
+  async lock(pick){
+    if(this.self.commit||!Number.isInteger(pick)||!decks[pick])return false
+    const nonce=randomKey()
+    const commit=await pledge(this.scope,this.seat,pick,nonce)
+    if(this.self.commit)return false
+    this.self.commit=commit
+    this.self.open={pick,nonce}
+    return true
+  }
+  packet(){
+    return {...this.self,epoch:this.epoch,open:this.peer.commit?this.self.open:null}
+  }
+  update(){
+    if(!this.seed){this.game=null;this.sent=null;return}
+    const who=this.players.findIndex(p=>p.quit)
+    const {board,sent}=duelBoard(this.players.map(p=>p.open.pick),this.seed,this.players.map(p=>p.moves),who)
+    this.game=seatView(board,this.seat)
+    this.sent=sent
+  }
+  submit(move){
+    if(!move||!this.game||this.game.phase==='over')return false
+    if(move.kind==='concede'){this.self.quit=true;this.update();return true}
+    if(this.waiting||this.game.phase==='play'&&this.game.turn!==0)return false
+    let next
+    try{
+      next=canonicalMove(move.kind==='next'?{kind:'next',round:this.game.round}:move)
+    }catch{return false}
+    this.self.moves.push(next)
+    try{this.update()}catch{this.self.moves.pop();return false}
+    return true
+  }
+  reset(){
+    this.players=[emptySeat(),emptySeat()]
+    this.seed=0;this.epoch++;this.update()
+  }
+  rematch(){
+    if(this.game?.phase!=='over')return false
+    this.self.again=true
+    if(this.peer.again)this.reset()
+    return true
+  }
+  async receive(incoming){
+    if(incoming.epoch===this.epoch+1&&this.self.again){
+      this.reset()
+      return true
+    }
+    if(incoming.epoch!==this.epoch)return false
+    const old=this.peer
+    if(old.commit&&incoming.commit!==old.commit||old.open&&!incoming.open||
+       incoming.moves?.length<old.moves.length||old.again&&!incoming.again||old.quit&&!incoming.quit)return false
+    if(!incoming.commit)return false
+    if(!/^[\w-]{43}$/.test(incoming.commit))throw Error('无效准备信息')
+    const changed=!!incoming.open!==!!old.open||!old.commit||old.moves.length!==incoming.moves.length||
+      old.quit!==incoming.quit||old.again!==incoming.again
+    if(!changed)return false
+    const next={...old,commit:incoming.commit,quit:!!incoming.quit,again:!!incoming.again}
+    if(incoming.open&&!old.open){
+      const {pick,nonce}=incoming.open
+      if(!this.self.commit||!Number.isInteger(pick)||!decks[pick]||!/^[\w-]{22}$/.test(nonce)||
+         await pledge(this.scope,1-this.seat,pick,nonce)!==incoming.commit)throw Error('牌组校验失败')
+      next.open={pick,nonce}
+    }
+    next.moves=extendMoves(old.moves,incoming.moves)
+    let seed=this.seed
+    if(next.open&&!seed){
+      const order=this.seat?[next,this.self]:[this.self,next]
+      const bytes=await digest(JSON.stringify([this.scope,...order.map(p=>p.open)]))
+      seed=new DataView(bytes.buffer).getUint32(0)||1
+    }
+    if(!seed&&(next.moves.length||next.quit||next.again))throw Error('尚未发牌')
+    const prevSeed=this.seed,other=1-this.seat
+    this.players[other]=next;this.seed=seed
+    try{
+      this.update()
+      if(next.again&&this.game?.phase!=='over')throw Error('对局尚未结束')
+    }catch(e){
+      this.players[other]=old;this.seed=prevSeed;this.update()
+      throw e
+    }
+    if(this.self.again&&this.peer.again)this.reset()
+    return true
+  }
+}
+
+
+
+// A small MQTT 3.1.1 QoS 0 transport. Only opaque encrypted packets are published.
+// Clean sessions, no retained messages. The game resends missed moves itself.
+const brokers=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt']
+const mqttString=value=>{
+  const b=utf8.encode(value)
+  return [b.length>>8,b.length&255,...b]
+}
+function mqttFrame(code,data){
+  const len=[]
+  for(let n=data.length;;n>>=7){
+    len.push((n&127)|(n>=128?128:0))
+    if(n<128)break
+  }
+  return Uint8Array.of(code,...len,...data)
+}
+class Link {
+  constructor(bus,url){
+    this.bus=bus
+    this.url=url
+    this.delay=1200
+    this.connect()
+  }
+  connect(){
+    if(this.bus.stopped)return
+    this.inbox=new Uint8Array()
+    this.last=Date.now()
+    let w
+    try{w=new WebSocket(this.url,'mqtt')}catch{return this.retry()}
+    this.ws=w
+    w.binaryType='arraybuffer'
+    w.onopen=()=>{
+      if(w!==this.ws)return
+      w.send(mqttFrame(16,[...mqttString('MQTT'),4,2,0,45,...mqttString('db'+randomKey(12))]))
+    }
+    w.onmessage=e=>{
+      if(w!==this.ws)return
+      try{this.read(new Uint8Array(e.data))}catch{this.retry()}
+    }
+    w.onerror=w.onclose=()=>{if(w===this.ws)this.retry()}
+  }
+  read(chunk){
+    if(chunk.length+this.inbox.length>131072)return this.retry()
+    const buf=new Uint8Array(this.inbox.length+chunk.length)
+    buf.set(this.inbox);buf.set(chunk,this.inbox.length)
+    this.inbox=buf
+    while(this.inbox.length>=2){
+      const b=this.inbox
+      let len=0,offset=1,shift=0
+      do{
+        if(offset===b.length)return
+        if(shift>21)throw Error('帧长度无效')
+        len|=(b[offset]&127)<<shift;shift+=7
+      }while(b[offset++]&128)
+      if(b.length<offset+len)return
+      const payload=b.subarray(offset,offset+len)
+      this.inbox=b.subarray(offset+len)
+      this.last=Date.now()
+      switch(b[0]>>4){
+        case 2:
+          if(payload[1]!==0)return this.retry()
+          this.ws.send(mqttFrame(130,[0,1,...mqttString(this.bus.incoming),0]))
+          break
+        case 9:
+          if(payload[2]!==0)return this.retry()
+          this.up=true;this.delay=1200
+          this.bus.change()
+          break
+        case 3:{
+          const idx=2+payload[0]*256+payload[1]
+          if(b[0]!==48||decodeText.decode(payload.subarray(2,idx))!==this.bus.incoming)break
+          this.bus.accept(payload.slice(idx))
+          break
+        }
+      }
+    }
+  }
+  tick(){
+    if(!this.ws)return
+    if(Date.now()-this.last>(this.up?35000:12500))return this.retry()
+    if(this.up&&Date.now()-this.last>13000)this.send(Uint8Array.of(192,0))
+  }
+  send(frame){
+    if(this.up&&this.ws?.readyState===1&&this.ws.bufferedAmount<100000){
+      try{this.ws.send(frame)}catch{this.retry()}
+    }
+  }
+  retry(){
+    this.close()
+    if(!this.bus.stopped){
+      this.retryTimer=setTimeout(()=>this.connect(),this.delay)
+      this.delay=Math.min(18000,Math.floor(this.delay*1.7))
+    }
+  }
+  close(){
+    clearTimeout(this.retryTimer)
+    const w=this.ws
+    this.ws=null
+    try{w?.close()}catch{}
+    if(this.up){this.up=false;this.bus.change()}
+  }
+}
+const curve={name:'ECDH',namedCurve:'P-256'}
+const symmetric={name:'AES-GCM',length:256}
+async function roomIdentity(){
+  const pair=await crypto.subtle.generateKey(curve,true,['deriveBits'])
+  return {pub:base64url(new Uint8Array(await crypto.subtle.exportKey('raw',pair.publicKey))),
+    priv:await crypto.subtle.exportKey('jwk',pair.privateKey)}
+}
+async function encryptPacket(key,role,message){
+  const iv=crypto.getRandomValues(new Uint8Array(12))
+  const text=utf8.encode(JSON.stringify(message))
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:Uint8Array.of(role)},key,text)
+  return Uint8Array.of(...iv,...new Uint8Array(data))
+}
+async function decryptPacket(key,role,data){
+  const text=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12),additionalData:Uint8Array.of(role)},key,data.slice(12))
+  return JSON.parse(decodeText.decode(text))
+}
+const validInvite=t=>/^[\w-]{22}\.[\w-]{87}$/.test(t)
+class Relay {
+  constructor(ticket,role,identity,remote,notify,receive){
+    this.ticket=ticket;this.role=role;this.identity=identity;this.remote=remote
+    this.receive=receive;this.notify=notify;this.links=[]
+    this.inflight=Promise.resolve()
+    this.seen=new Set()
+    this.lastPeer=0
+    this.born=Date.now()
+  }
+  async pair(remote){
+    const pub=await crypto.subtle.importKey('raw',unbase64(remote),curve,false,[])
+    const bits=await crypto.subtle.deriveBits({name:'ECDH',public:pub},this.privateKey,256)
+    const base=await crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveKey'])
+    const info=utf8.encode('dusk-banners/room/v1')
+    this.key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:this.salt,info},base,symmetric,false,['encrypt','decrypt'])
+    this.remote=remote
+  }
+  async start(){
+    if(!validInvite(this.ticket))throw Error('邀请链接不完整')
+    const [token,pub]=this.ticket.split('.')
+    if(!this.role&&this.identity.pub!==pub)throw Error('找不到本页的房主身份')
+    this.salt=unbase64(token)
+    this.privateKey=await crypto.subtle.importKey('jwk',this.identity.priv,curve,false,['deriveBits'])
+    this.gate=await crypto.subtle.importKey('raw',this.salt,'AES-GCM',false,['encrypt','decrypt'])
+    if(this.role||this.remote)await this.pair(this.role?pub:this.remote)
+    const topic='dusk/v1/'+base64url(await digest(this.ticket)).slice(0,27)+'/'
+    this.incoming=topic+(1-this.role)
+    this.outgoing=topic+this.role
+    if(this.stopped)return
+    this.links=brokers.slice(0,2).map(url=>new Link(this,url))
+    this.interval=setInterval(()=>this.tick(),3000)
+  }
+  get connected(){return this.links.some(link=>link.up)}
+  get online(){return this.connected&&Date.now()-this.lastPeer<14500&&!this.full&&!this.left}
+  get status(){
+    if(this.full)return '房间已满'
+    if(this.left)return '好友已离开'
+    if(!this.connected)return Date.now()-this.born<9000?'正在连接…':'网络中断，正在重连'
+    if(this.online)return '好友在线'
+    if(this.lastPeer)return '正在等好友重连'
+    return this.role?'正在等房主回应':'等好友打开链接'
+  }
+  change(){
+    if(!this.stopped){this.notify();this.transmit()}
+  }
+  tick(){
+    if(this.stopped||this.full||this.left)return
+    for(const link of this.links)link.tick()
+    if(this.links.length===2&&Date.now()-this.born>9500&&(!this.online||this.links.some(l=>!l.up)))
+      this.links.push(new Link(this,brokers[2]))
+    this.change()
+  }
+  async send(key,type,payload){
+    if(!this.connected||!key||this.stopped)return
+    const body=await encryptPacket(key,this.role,payload)
+    const frame=mqttFrame(48,[...mqttString(this.outgoing),type,...body])
+    for(const link of this.links)link.send(frame)
+  }
+  async transmit(bye=false){
+    if(this.stopped||this.full||this.left||!this.connected)return
+    if(this.role&&!this.online&&!bye)await this.send(this.gate,0,{join:this.identity.pub})
+    if(this.key&&this.packet)await this.send(this.key,1,{...this.packet(),bye,time:Date.now()})
+  }
+  accept(bytes){
+    if(this.stopped||this.full||this.left||bytes.length<30||bytes.length>20000)return
+    const mark=base64url(bytes.subarray(0,13))
+    if(this.seen.has(mark))return
+    this.seen.add(mark)
+    if(this.seen.size>400)this.seen.delete(this.seen.values().next().value)
+    this.inflight=this.inflight.then(()=>this.process(bytes)).catch(()=>{})
+  }
+  async process(bytes){
+    if(this.stopped)return
+    const type=bytes[0]
+    const key=type===0?this.gate:this.key
+    if(!key)return
+    const msg=await decryptPacket(key,1-this.role,bytes.subarray(1))
+    if(type===0){
+      if(!this.role&&/^[\w-]{87}$/.test(msg.join)){
+        if(this.remote&&msg.join!==this.remote)return this.send(this.gate,0,{busy:msg.join})
+        if(!this.remote)await this.pair(msg.join)
+        this.change()
+      }else if(this.role&&msg.busy===this.identity.pub&&!this.lastPeer){
+        this.full=true;this.notify();this.close()
+      }
+      return
+    }
+    const was=this.online
+    if(!Number.isSafeInteger(msg.time)||msg.time<(this.latest||0)-60000)return
+    this.latest=Math.max(this.latest||0,msg.time)
+    this.lastPeer=Date.now()
+    if(this.stopped)return
+    const changed=await this.receive(msg)
+    if(msg.bye){this.left=true;this.notify();this.close();return}
+    if(changed||!was)this.change()
+  }
+  close(){
+    this.stopped=true
+    clearInterval(this.interval)
+    this.links.forEach(link=>link.close())
+  }
+}
+
+
+
+
+
+
 
 
 const $=q=>document.querySelector(q)
 const root=$('#root'), mod=$('#modal')
 const icoPaths={
+  friends:'M15 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0M16 4a3.5 3.5 0 0 1 0 7M17 13a5 5 0 0 1 5 5v2',
+  copy:'M8 8h12v13H8z M15 5V3H3v13h2',
   share:'M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 11l7-5M8 13l7 5',
   bell:'M5 16h14L17 13V9a5 5 0 0 0-10 0v4z M10 19q2 3 4 0M12 4V2 M3 8l1-3m17 3-1-3',
   raven:'M12 21l-3-8L2 9V3l8 5 2-4 2 4 8-5v6l-7 4zM2 6l7 4m13-4-7 4',
@@ -1471,8 +2040,8 @@ const rowIcons=['cross','range','siege','flag']
 const btn=(key,label,cls='',val='',pre='')=>`<button type="button" class="${cls}" data-do="${key}" data-v="${val}" ${pre}>${label}</button>`
 const tool=(key,pic,title)=>btn(key,icon(pic),'tool','',`aria-label="${title}" title="${title}"`)
 function art(n,portrait=false){
-  const sheet=portrait?'banners':['guild','wild','frost','rewards'][Math.floor(n/25)]
-  const y=Math.floor(n%25/5)*(portrait||n>=75?100:25)
+  const sheet=portrait?'banners':n>=85?'victors':['guild','wild','frost','rewards'][Math.floor(n/25)]
+  const y=Math.floor((n>=85?n-85:n%25)/5)*(portrait||n>=75?100:25)
   return `<span aria-hidden="true" class="pic ${sheet}" style="background-position:${n%5*25}% ${y}%"></span>`
 }
 const emblem=(f)=>`<span class="crest" style="--ink:${factions[f].color}">${icon(factions[f].sigil,26)}</span>`
@@ -1485,6 +2054,8 @@ function savePref(key,obj){
 const custom=loadPref('lists',{})
 const journal=readJournal(loadPref('journal'))
 let collection=inventory(journal.won),record=null,award=null,reviewState=null
+let room=null,joining=false
+const opponentName=()=>room?'好友':'电脑'
 let preset=loadPref('favorite',0),foe=-1,sound=loadPref('sound',true),g=null,selected=null,
   dialog='',actions=[],edit=null,deckTab='all',timer,noticeTimer,ctx,oldFocus
 if(!Number.isInteger(preset)||!decks[preset])preset=0
@@ -1548,10 +2119,189 @@ function header(right=''){
     <nav>${right}${btn('rules',icon('book',18)+'<span>对局规则</span>','quiet','','aria-label="对局规则"')}${tool('sound',sound?'speaker':'mute',sound?'关闭音效':'开启音效')}${document.fullscreenEnabled?tool('full','full','切换全屏'):''}</nav></header>`
 }
 const heading=(text)=>`<h1><i></i>${text}<i></i></h1>`
+function deckButtons(index,action){
+  return decks.filter(d=>d.group===decks[index].group).map(d=>{
+    const mine=d.index===index
+    return btn(action,d.name+(action==='preset'&&custom[d.index]?'<em>◆</em>':''),mine?'on':'',d.index,'aria-pressed="'+mine+'"')
+  }).join('')
+}
+function roomURL(ticket){
+  return location.origin+location.pathname+'?v=2#join='+ticket
+}
+function roomScreen(){
+  const {duel,relay,pick,ticket}=room,d=decks[pick],f=factions[d.group]
+  const mine=!!duel.self.commit,them=!!duel.peer.commit
+  const unavailable=relay.full||relay.left,host=!duel.seat
+  const invite=host&&!unavailable&&!relay.online?`<div class="invitation">
+    <p>把邀请链接发给一位好友，双方保持本页打开。</p>
+    <div><input aria-label="好友邀请链接" id="invitation" readonly value="${roomURL(ticket)}">
+    ${btn('copy-room',icon('copy',16)+'复制链接','copyinvite')}${navigator.share?btn('send-room',icon('share',15)+'分享','copyinvite'):''}</div></div>`:''
+  return header()+`<section class="room-screen">
+    ${heading('好友对战')}
+    <div class="duo">
+      <div><span class="thumb">${art(d.portrait,true)}</span><b>${host?'房主':'来宾'} · 我</b>
+        <small class="${mine?'ready':''}">${mine?'已准备':'选牌中'}</small></div>
+      <div class="meeting"><strong>VS</strong><small class="net-state ${relay.online?'ready':''}">${relay.status}</small></div>
+      <div><span class="thumb vacant">${icon('friends',30)}</span><b>${host?'来宾':'房主'} · 好友</b>
+        <small class="${them?'ready':''}">${unavailable?'座位不可用':them?'已准备':relay.online?'选牌中':'等待中'}</small></div>
+    </div>
+    ${invite}
+    ${unavailable?`<p>这个邀请已无法入座，请让房主重新创建房间。</p>${btn('leave','返回大厅','gold')}`:
+      `<div class="roster ${mine?'frozen':''}">
+       <div class="room-factions">${factions.map((x,i)=>btn('room-side',icon(x.sigil,18)+x.name,i===d.group?'on':'',i,'aria-pressed="'+(i===d.group)+'"'+(mine?' disabled':''))).join('')}</div>
+       <div class="tabs deck-tabs" ${mine?'inert':''}>${deckButtons(pick,'room-deck')}</div>
+       <div class="specialty"><div><b>${f.name} · ${d.name}</b> ${btn('room-list','查看牌组','text-btn')}</div>
+       <p>${d.tip}</p><small>${icon('crown',14)} ${d.leader} · ${d.ability}</small></div>
+      </div>
+      <div class="room-actions">${btn('leave','离开房间','ghostbtn')}${btn('ready',mine?(them?'正在发牌…':'等待好友准备'):'准备对战','gold','',mine?'disabled':'')}</div>
+      <p class="room-tip">双方使用相同的 20 套预组，准备后锁定，发牌时揭晓。<br>好友房使用公共中转传送加密消息，请勿公开邀请链接。</p>
+      <p class="slow-link" hidden>连接较慢，请确认好友仍在房间。可切换网络，回到本页自动重连。</p>`}
+    </section>`
+}
+function saveRoom(){
+  if(!room)return
+  const {duel,relay,pick,storeKey}=room
+  try{
+    sessionStorage.setItem(storeKey,JSON.stringify({identity:relay.identity,remote:relay.remote,
+      data:duel.cache(),first:record?.first||0,pick}))
+  }catch{
+    if(!room.warned){room.warned=true;toast('浏览器无法暂存房间，请保持本页打开')}
+  }
+}
+function roomStatus(r){
+  if(room!==r)return
+  const net=r.relay
+  const changed=r.status!==net.status
+  if(r.remote!==net.remote){r.remote=net.remote;saveRoom()}
+  r.status=net.status
+  if(!g&&changed)redraw()
+  const slow=$('.slow-link')
+  if(slow)slow.hidden=net.online||Date.now()-net.born<18000
+  document.querySelectorAll('.net-state').forEach(node=>node.textContent=net.status)
+  $('.net-dot')?.classList.toggle('away',!net.online)
+  if(g&&changed&&!net.left)toast(net.status)
+  if(g&&net.left&&g.phase!=='over'){
+    popup('gone','好友已离开','<p>房间已关闭。本场不计入单人挑战。</p>',btn('leave','返回大厅','gold'),false,true)
+  }
+  if(net.left&&dialog==='result'&&$('[data-do=rematch]'))$('[data-do=rematch]').disabled=true
+}
+async function remoteUpdate(r,msg){
+  if(room!==r)return false
+  const oldEpoch=r.duel.epoch,oldGame=g
+  const changed=await r.duel.receive(msg)
+  if(!changed||room!==r)return false
+  if(oldEpoch!==r.duel.epoch)record={first:0}
+  saveRoom()
+  g=r.duel.game
+  if(!g){
+    if(oldGame)dismiss()
+    redraw()
+  }else if(dialog==='reveal'&&g.phase==='play'&&!g.pending.length){
+    redraw()
+  }else if(oldGame?.phase==='swap'&&g.phase==='swap'){
+    // An opponent redrawing must not dismiss our mobile card preview.
+  }else if(oldGame?.phase==='round'&&g.phase==='round'&&g.round===oldGame.round){
+    toast('好友已准备进入下一局')
+  }else if(oldGame?.phase==='over'&&g.phase==='over'){
+    toast('好友想再来一场')
+  }else{
+    if(!oldGame||g.phase==='play')ding(oldGame?'ai':'open')
+    refresh()
+  }
+  return true
+}
+async function joinRoom(ticket='',hosting=false){
+  if(room||g||joining)return
+  if(!window.isSecureContext||!crypto.subtle||!window.WebSocket||location.protocol==='file:'){
+    popup('web','好友对战','<p>联机需要在安全的网页中打开。单机版仍可离线游玩。</p>',
+      '<a class="gold" href="https://lxb1723163634-boop.github.io/dusk-banners-play/">打开在线版</a>')
+    return
+  }
+  if(!hosting&&!validInvite(ticket)){toast('邀请链接不完整，请重新复制');return}
+  joining=true
+  try{
+    const create=!ticket
+    let cached=null
+    if(!create){
+      if(!validInvite(ticket))throw Error('链接无效')
+      try{cached=JSON.parse(sessionStorage.getItem('dusk.room.'+(hosting?0:1)+ticket))}catch{}
+    }
+    if(hosting&&!create&&!cached)hosting=false
+    const identity=cached?.identity||await roomIdentity()
+    if(create)ticket=randomKey()+'.'+identity.pub
+    const seat=hosting?0:1
+    const duel=new Duel(ticket,seat,cached?.data)
+    const r={duel,ticket,pick:cached?.pick??preset,storeKey:'dusk.room.'+seat+ticket}
+    const relay=r.relay=new Relay(ticket,seat,identity,cached?.remote||null,()=>roomStatus(r),msg=>remoteUpdate(r,msg))
+    relay.packet=()=>duel.packet()
+    room=r
+    g=duel.game
+    record={first:cached?.first||0}
+    selected=null;award=null
+    history.replaceState(null,'',location.pathname+'?v=2'+(hosting?'#host=':'#join=')+ticket)
+    saveRoom()
+    if(g)refresh()
+    else{dismiss();redraw()}
+    await relay.start()
+    roomStatus(r)
+  }catch{
+    room?.relay.close()
+    room=null;history.replaceState(null,'',location.pathname)
+    goHome()
+    toast('房间无法打开，请用最新的邀请链接重试')
+  }finally{joining=false}
+}
+function leaveRoom(){
+  if(!room)return
+  const {relay,storeKey}=room
+  if(g&&g.phase!=='over')room.duel.submit({kind:'concede'})
+  room=null
+  relay.transmit(true).catch(()=>{}).finally(()=>setTimeout(()=>relay.close(),250))
+  try{sessionStorage.removeItem(storeKey)}catch{}
+  history.replaceState(null,'',location.pathname+'?v=2')
+  goHome()
+}
+async function lockDeck(){
+  const r=room
+  if(!r||r.duel.self.commit||r.working)return
+  r.working=true
+  try{
+    await r.duel.lock(r.pick)
+    if(room!==r)return
+    saveRoom();redraw();ding('pick')
+    await r.relay.transmit()
+  }finally{r.working=false}
+}
+async function inviteFriend(share){
+  const url=roomURL(room.ticket)
+  if(share&&navigator.share){
+    try{await navigator.share({title:'暮境战旗 · 好友对战',url});return}
+    catch(e){if(e.name==='AbortError')return}
+  }
+  try{
+    await navigator.clipboard.writeText(url)
+    toast('已复制邀请链接，发给一位好友即可')
+  }catch{
+    const input=$('#invitation')
+    if(input){input.focus();input.select();input.setSelectionRange(0,url.length);toast('已选中邀请链接，请长按复制')}
+  }
+}
+function connection(){
+  popup('connection','好友房间',`<p class="net-state">${room.relay.status}</p><p>暂时掉线后请保留原标签页，网络恢复时会自动同步。离开房间会结束本场对战。</p>`,
+    btn('exit-room','离开房间','ghostbtn')+btn('close','返回牌桌','gold'))
+}
+function checkInvite(){
+  const match=location.hash.match(/^#(host|join)=(.+)$/)
+  if(match&&!room&&!g)joinRoom(match[2],match[1]==='host')
+}
+window.addEventListener('hashchange',checkInvite)
+window.addEventListener('online',()=>room?.relay.tick())
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)room?.relay.tick()})
+
 function lobby(){
-  const side=Math.floor(preset/2),d=current()
+  const side=decks[preset].group,d=current()
   const resume=journal.saved?btn('resume','继续对局','resume'):''
-  const links=resume+btn('collection',icon('cards',19)+'<span>首胜收藏</span><b>'+journal.won.length+'/10</b>','quiet library','','aria-label="首胜收藏"')+
+  const links=resume+btn('collection',icon('cards',19)+'<span>首胜收藏</span><b>'+journal.won.length+'/'+prizes.length+'</b>','quiet library','','aria-label="首胜收藏"')+
     btn('recent',icon('log',17)+'<span>复盘</span>','quiet','','aria-label="复盘"')+
     (canShare?btn('share',icon('share',18)+'<span>分享</span>','quiet share','','aria-label="分享游戏链接"'):'')
   return `${header(links)}
@@ -1564,10 +2314,11 @@ function lobby(){
         'faction'+(side===i?' active':''),i,`style="--tint:${f.color}" aria-pressed="${side===i}"`)).join('')}</div>
       <div class="mobile-perk">${factions[side].name} · ${factions[side].perk}</div>
       <div class="loadout">
-        <div class="pick"><div class="eyeline">我的牌组 ${btn('edit',icon('edit',14)+'编辑牌组','text-btn')}</div>
-        <div class="tabs">${[side*2,side*2+1].map(k=>btn('preset',(custom[k]?'自定 · ':'')+decks[k].name,k===preset?'on':'',k)).join('')}</div></div>
-        <div class="launch">${btn('start',icon('cross',24)+'开始对战','gold start')}</div>
-        <div class="pick"><div class="eyeline">电脑对手</div>
+        <div class="pick"><div class="eyeline">我的流派 ${btn('edit',icon('edit',14)+'编辑牌组','text-btn')}</div>
+        <div class="tabs deck-tabs">${deckButtons(preset,'preset')}</div></div>
+        <div class="launches"><div class="launch">${btn('start',icon('cross',21)+'单人挑战','gold start')}</div>
+        ${btn('create-room',icon('friends',21)+'好友对战','friend-launch','','aria-label="好友对战 · 创建房间"')}</div>
+        <div class="pick"><div class="eyeline">电脑对手 ${btn('collection','首胜 '+journal.won.length+' / '+prizes.length,'text-btn')}</div>
         ${btn('opponents',`<span>${foe<0?'随机阵营':factions[decks[foe].group].name+' · '+decks[foe].name}</span>`+icon('down',16),'picker')}</div>
       </div>
       <div class="footline" data-leader="${d.index}">${icon('crown',17)}${d.leader}<em>◆</em>${d.ability}</div>
@@ -1594,20 +2345,20 @@ function cardInfo(c,power=c.power,id=c.id){
       ${steps.length?`<div class="math">${steps.join(' → ')} → ${power} 点</div>`:''}<p>${details(c)}</p></div>`
 }
 function swapScreen(){
-  const p=g.p[0],d=decks[p.index],o=g.p[1],chooseFirst=record.first
+  const p=g.p[0],d=decks[p.index],o=g.p[1],chooseFirst=record.first,wait=room?.duel.waiting
   return header(pauseButton()+btn('exit',icon('close',17)+'<span>退出</span>','quiet','','aria-label="退出换牌"'))+`<section class="swap">
     ${heading('起手换牌')}
-    <div class="versus"><strong>${factions[p.group].name}</strong>　${d.leader}　 <em>VS</em>　 <strong>${factions[o.group].name}</strong>　${decks[o.index].leader}</div>
+    <div class="versus"><strong>${factions[p.group].name}</strong>　${room?d.name:d.leader}　 <em>VS</em>　 <strong>${factions[o.group].name}</strong>　${room?decks[o.index].name:decks[o.index].leader}</div>
     <div class="starting">${p.hand.map(c=>card(c,'swap',c.id,c.id===selected?'fresh':'')).join('')}</div>
-    <div class="swapnote" id="tip">${p.swaps===0?(compact()?'点牌看技能，确认后换牌。':'悬停看技能，点击换牌。'):p.swaps===2?'换牌完成。':'还可以换 1 张。'} ${custom[preset]?'':d.tip}</div>
-    <div class="match-controls">${g.chooser===0?`<label>首局先手</label><div class="tabs">${btn('first','我方',chooseFirst===0?'on':'',0)}${btn('first','对手',chooseFirst===1?'on':'',1)}</div>`:`<div>${party(g.starter)}先手</div>`}
-    ${btn('begin','进入对战','gold')}<div>可换牌 <b>${2-p.swaps}</b> / 2</div></div></section>`
+    <div class="swapnote" id="tip">${wait?'已确定手牌，正在等好友换牌。':(p.swaps===0?(compact()?'点牌看技能，确认后换牌。':'悬停看技能，点击换牌。'):p.swaps===2?'换牌完成。':'还可以换 1 张。')+' '+(room||!custom[preset]?d.tip:'')}</div>
+    <div class="match-controls">${g.chooser===0?`<label>首局先手</label><div class="tabs">${btn('first','我方',chooseFirst===0?'on':'',0)}${btn('first','对手',chooseFirst===1?'on':'',1)}</div>`:`<div>${room&&g.chooser===1?'好友决定先手':party(g.starter)+'先手'}</div>`}
+    ${btn('begin',wait?'等待好友':'进入对战','gold','',wait?'disabled':'')}<div>可换牌 <b>${2-p.swaps}</b> / 2</div></div></section>`
 }
 const gems=p=>`<div class="gems" title="剩余 ${p.gems} 颗生命宝石">${[0,1].map(t=>`<i class="${t<p.gems?'lit':''}"></i>`).join('')}</div>`
 function panel(i,sc){
   const p=g.p[i],d=decks[p.index],f=factions[p.group],turn=g.turn===i&&g.phase==='play'
   return `<section class="side ${turn?'turn':''}">
-    <div class="sidehead"><div><span>${i?'电脑':'我方'} ${p.passed?' · 已停手':''}</span><h3>${f.name}</h3></div><strong class="total">${sc.total}</strong></div>
+    <div class="sidehead"><div><span>${i?opponentName():'我方'} ${p.passed?' · 已停手':''}</span><h3>${f.name}</h3></div><strong class="total">${sc.total}</strong></div>
     <div class="status">${gems(p)}<span title="手牌">${icon('cards',16)}${p.hand.length}</span><span title="牌库">${icon('pile',16)}${p.pile.length}</span></div>
     ${btn('leader',art(d.portrait,true)+`<span>${icon('crown',17)} ${d.leader}</span><small>${p.used?'本场已用':i?'查看领袖':'领袖技能'}</small>`,'portrait'+(p.used?' used':''),i,`data-leader="${d.index}"`)}
     <div class="piles">${btn('discard',icon('grave',16)+`弃牌 ${p.grave.length}`,'quiet',i)}
@@ -1619,7 +2370,7 @@ function battle(){
   const options=mine?legal(g):[]
   const c=selected?lookup(selected):null
   const possible=options.filter(a=>a.kind==='play'&&a.id===selected)
-  let message=mine?'轮到你出牌':'对手思考中'
+  let message=mine?'轮到你出牌':room?'等待好友出牌':'对手思考中'
   if(g.phase!=='play')message='对局结算'
   else if(g.pending.length)message=mine?'请选择复活单位':'对手正在复活单位'
   else if(c)message=c.name==='诱饵'?'点选己方普通单位':c.spell&&c.name!=='号角'?'确认打出 '+c.name:'点击高亮的战斗排'
@@ -1670,7 +2421,7 @@ function popup(key,title,body,foot='',wide=false,locked=false){
 }
 function schedule(){
   clearTimeout(timer)
-  if(g?.phase==='play'&&g.turn===1&&!dialog)timer=setTimeout(()=>play(botMove(g)),840)
+  if(!room&&g?.phase==='play'&&g.turn===1&&!dialog)timer=setTimeout(()=>play(botMove(g)),840)
 }
 function dismiss(){
   hideHelp()
@@ -1679,12 +2430,13 @@ function dismiss(){
 function redraw(){
   hideHelp()
   const scroll=$('.hand')?.scrollLeft||0
-  root.className=g?.phase==='swap'?'pre':g?'match':'home'
-  root.innerHTML=!g?lobby():g.phase==='swap'?swapScreen():battle()
+  root.className=g?.phase==='swap'?'pre':g?'match':room?'friends':'home'
+  root.innerHTML=!g?(room?roomScreen():lobby()):g.phase==='swap'?swapScreen():battle()
   if(scroll&&$('.hand'))$('.hand').scrollLeft=scroll
+  if(room&&!room.relay.online)$('.net-dot')?.classList.add('away')
   schedule()
 }
-const pauseButton=()=>btn('pause',icon('home',17)+'<span>暂存离开</span>','quiet','','aria-label="暂存离开"')
+const pauseButton=()=>room?btn('connection',icon('friends',17)+'<span>好友房</span>','quiet net-dot','','aria-label="好友房连接详情"'):btn('pause',icon('home',17)+'<span>暂存离开</span>','quiet','','aria-label="暂存离开"')
 function checkpoint(){
   if(g.phase==='over'){
     award=finishRecord(journal,record,g)
@@ -1693,6 +2445,13 @@ function checkpoint(){
   if(!savePref('journal',journal))toast('浏览器未能保存进度，请勿刷新页面')
 }
 function step(e){
+  if(room){
+    if(!room.duel.submit(e))return false
+    g=room.duel.game
+    saveRoom()
+    room.relay.transmit()
+    return true
+  }
   if(!advance(g,e))return false
   record.events.push(e)
   checkpoint()
@@ -1729,14 +2488,19 @@ function play(a){
 }
 function result(){
   const end=g.phase==='over',win=end?g.winner:g.history.at(-1).winner
-  const title=g.forfeit?'已认输':(end?'整场':'本局')+['平局','胜利','落败'][win+1]
-  const table=`<div class="results"><div><strong>${factions[g.p[0].group].name}</strong><small>我方</small>${gems(g.p[0])}</div><em>VS</em><div><strong>${factions[g.p[1].group].name}</strong><small>电脑</small>${gems(g.p[1])}</div></div>
+  const title=g.forfeit?(win===0?'好友已认输':'已认输'):(end?'整场':'本局')+['平局','胜利','落败'][win+1]
+  const table=`<div class="results"><div><strong>${factions[g.p[0].group].name}</strong><small>我方</small>${gems(g.p[0])}</div><em>VS</em><div><strong>${factions[g.p[1].group].name}</strong><small>${opponentName()}</small>${gems(g.p[1])}</div></div>
     ${g.history.map((r,j)=>`<div class="scoreline"><b class="${r.winner===0?'winning':''}">${r.totals[0]}</b><span>第 ${j+1} 局${r.winner===-1?' · 平局':r.totals[0]===r.totals[1]?' · 平局优胜':''}</span><b class="${r.winner===1?'winning':''}">${r.totals[1]}</b></div>`).join('')}`
   ding(win===0?'win':'lose')
   const summary=end?'对战结束':win===-1?'各失一颗宝石':party(win)+'下局先手'+(g.p[win].group===0&&g.p[win].pile.length?'，抽一张牌':'')
   const bonus=award?`<div class="payout" data-name="${award.name}"><span class="thumb">${art(award.art)}</span><div><b>首胜获得「${award.name}」</b><small>已收入${factions[award.side].name}收藏，可在编辑牌组时加入。</small></div></div>`:''
-  popup('result',title,table+`<p>${summary}</p>${bonus}<details><summary>查看战报</summary>${logList()}</details>`,
-    end?btn('home','更换阵营','ghostbtn')+btn('again','再来一场','gold'):btn('next','下一局','gold'),false,true)
+  const net=room?`<p class="net-state">${room.relay.status}</p>`:''
+  const wait=room&&(end?room.duel.self.again:room.duel.waiting)
+  const next=end?'再来一场':'下一局'
+  const onlineButtons=room?btn(end?'leave':'exit-room','离开房间','ghostbtn')+
+    btn(end?'rematch':'next',wait?'等待好友':next,'gold','',wait||room.relay.left?'disabled':''):''
+  popup('result',title,table+`<p>${summary}</p>${bonus}${net}<details><summary>查看战报</summary>${logList()}</details>`,
+    room?onlineButtons:end?btn('home','更换阵营','ghostbtn')+btn('again','再来一场','gold'):btn('next','下一局','gold'),false,true)
 }
 function logList(){
   return `<ol class="records">${g.log.map(l=>`<li><em>第 ${l.round} 局</em>${l.msg}</li>`).join('')}</ol>`
@@ -1774,7 +2538,8 @@ function showRules(){
     ['组建牌组','选择一位领袖，至少 22 张本阵营或中立单位，最多 10 张特殊牌。英雄计入单位。阵营标志代表不同的被动能力。'],
     ['集合怎么用','起手同名牌通常只留一张。手里一张石背狼，牌库里两张，打一张就有三张上场。若三张都在手里，会一起打出，消耗三张手牌。'],
     ['天气怎么用','霜冻压近战，浓雾压远程，暴雨压攻城。天气对双方生效，晴天全部清除。鼠标悬停在手里的天气牌上，可以比较出牌前后双方总分。'],
-    ['进度与收藏','换牌和出牌后自动保存。点「暂存离开」可回到大厅，点「继续对局」恢复。首次赢下与某位电脑对手的整场对战，获得一张同阵营奖励牌。已完成的最近十场可在大厅逐手复盘。']
+    ['好友对战','点「好友对战」创建双人房。将邀请链接发给好友，两边选好预组后点「准备对战」。双方都确认换牌后开打。每局结束各点一次「下一局」。保持原页面在线，短暂断线会自动重连。好友房不消耗或授予单人首胜奖励。'],
+    ['进度与收藏','单人挑战自动保存。点「暂存离开」可回到大厅，点「继续对局」恢复。首次赢下某套电脑流派的整场对战，获得一张同阵营奖励牌。已完成的最近十场可在大厅逐手复盘。']
   ]
   popup('rules','对局规则',`<div class="rules">${tips.map(([a,b])=>`<h3>${a}</h3><p>${b}</p>`).join('')}
     <h3>阵营能力</h3>${factions.map(f=>`<p><b>${f.name}</b>　${f.perk}</p>`).join('')}
@@ -1788,13 +2553,13 @@ function editor(){
   const scroll=$('.catalog')?.scrollTop||0
   const group=d.group*2
   popup('editor',factions[d.group].name+' · 编辑牌组',
-    `<div class="leads">${[group,group+1].map(i=>btn('cmd',`<span class="thumb">${art(decks[i].portrait,true)}</span><span><b>${decks[i].leader}</b><small>${decks[i].ability}</small></span>`,i===p.index?'on':'',i,'data-leader="'+i+'"')).join('')}</div>
+    `<div class="leads">${[group,group+1].map(i=>btn('cmd',`<span class="thumb">${art(decks[i].portrait,true)}</span><span><b>${decks[i].leader}</b><small>${decks[i].ability}</small></span>`,i===decks[p.index].leaderId?'on':'',i,'data-leader="'+i+'"')).join('')}</div>
     <div class="filter">${[['all','全部'],['in','已带'],['0','近战'],['1','远程'],['2','攻城'],['3','机动'],['hero','英雄'],['-1','特殊'],['prizes','首胜']].map(([v,t])=>btn('tab',t,v===deckTab?'on':'',v)).join('')}</div>
     <div class="catalog">${vis.map(c=>{
       const n=p.cards.filter(k=>k===c.name).length
       return `<article data-name="${c.name}" class="${n?'included':''}"><span class="thumb">${art(c.art)}</span><div><b>${c.name}</b><small>${c.spell?'特殊':rows[c.row]+' '+c.power+(c.row===3?'': ' · '+skill(c))}</small></div>
         ${btn('minus','−','adjust',c.name,'aria-label="移除'+c.name+'" '+(n?'':'disabled'))}<strong>${n}/${collection[c.name]}</strong>${btn('plus','+','adjust',c.name,'aria-label="加入'+c.name+'" '+(n>=collection[c.name]?'disabled':''))}</article>`
-    }).join('')||`<p class="empty">${deckTab==='prizes'?'首次击败「'+decks[group].leader+'」或「'+decks[group+1].leader+'」后，可在这里加入奖励牌。':'没有该类型的牌'}</p>`}</div>`,
+    }).join('')||`<p class="empty">${deckTab==='prizes'?'首次打赢本阵营任一电脑流派后，可在这里加入奖励牌。':'没有该类型的牌'}</p>`}</div>`,
     `<div class="counts">单位 ${p.cards.length-special} / 至少 22　特殊 ${special} / 至多 10</div>`+btn('factory','恢复预组','ghostbtn')+btn('save','保存牌组','gold','',validDeck(p,collection)?'':'disabled'),true)
   $('.catalog').scrollTop=scroll
 }
@@ -1806,12 +2571,12 @@ function showCollection(){
     return `<div class="trophy ${won?'claimed':''}" style="--ink:${factions[d.group].color}">
       <div class="prize-side">${icon(factions[d.group].sigil,17)} ${factions[d.group].name}</div>
       ${card(c,'prize',i)}
-      <strong>${d.leader}</strong>
+      <strong>${d.name}</strong>
       ${btn('prize',won?icon('check',14)+'去组牌':'挑战牌手','prize-action',i)}
     </div>`
   }).join('')
   popup('collection',`首胜收藏 · ${unlocked} / ${prizes.length}`,
-    `<p class="legend">首次赢下与牌手的整场对战，获得对应卡牌。已获得的牌可加入本阵营任一牌组。</p>
+    `<p class="legend">每个流派首次获胜可得一张牌。奖励牌可加入本阵营任一自定牌组。</p>
     <div class="prize-grid">${tiles}</div>`,'',true)
 }
 function showRecent(){
@@ -1821,7 +2586,7 @@ function showRecent(){
     const result=state.history.map(h=>h.totals.join('∶')).join('　')
     return btn('review',`<span class="thumb">${art(d.portrait,true)}</span>
       <span><b>${factions[mine.group].name} 对 ${factions[d.group].name}</b>
-      <small>${mine.leader} · ${d.leader}　${result}</small></span>
+      <small>${decks[r.slot].name} · ${d.name}　${result}</small></span>
       <span class="outcome ${state.winner===0?'winning':''}">${title} ${icon('right',13)}</span>`,'report',i)
   })
   popup('recent','对局复盘',matches.length?`<p>最近 ${matches.length} 场，选择一场逐手查看。</p>${matches.join('')}`:'<p class="empty">完成一场对战后，就能在这里逐手复盘。</p>')
@@ -1927,8 +2692,32 @@ function queueHelp(el){
 
 function route(k,v,el){
   const id=Number(v),p=g?.p[0]
+  if(room?.duel.waiting&&['swap','exchange','first','begin','next'].includes(k))return toast('已确认，正在等好友')
   const move=check=>legal(g).find(a=>a.kind==='play'&&a.id===selected&&check(a))
   switch(k){
+    case 'create-room':joinRoom('',true);break
+    case 'room-side':case 'room-deck':
+      if(room.duel.self.commit||room.working)return
+      room.pick=k==='room-side'?(decks[room.pick].group===id?room.pick:id*2):id
+      ding('pick');saveRoom();redraw();break
+    case 'room-list':
+      listCards(decks[room.pick].cards.map(n=>faces[n]),decks[room.pick].name+' · 标准预组');break
+    case 'copy-room':case 'send-room':inviteFriend(k==='send-room');break
+    case 'connection':connection();break
+    case 'ready':lockDeck();break
+    case 'leave':leaveRoom();break
+    case 'exit-room':
+      if(!g||g.phase==='over'){leaveRoom();break}
+      popup('leave-ask','结束好友对战？','<p>离开后将结束本场对战，并关闭当前房间。</p>',
+        btn('back-to-game','继续对战','ghostbtn')+btn('leave','离开房间','gold'),false,true);break
+    case 'back-to-game':refresh();break
+    case 'rematch':
+      if(!room.duel.rematch())break
+      g=room.duel.game
+      saveRoom();room.relay.transmit()
+      if(g)result()
+      else{record={first:0};dismiss();redraw()}
+      break
     case 'share':shareGame();break
     case 'close':dismiss();break
     case 'sound':
@@ -1940,11 +2729,11 @@ function route(k,v,el){
     case 'rules':showRules();break
     case 'group':
     case 'preset':
-      preset=k==='group'?(Math.floor(preset/2)===id?preset:id*2):id
+      preset=k==='group'?(decks[preset].group===id?preset:id*2):id
       savePref('favorite',preset);ding('pick');redraw();break
     case 'edit':
       edit={index:current().index,cards:[...current().cards]};deckTab='all';editor();break
-    case 'cmd':edit.index=id;editor();break
+    case 'cmd':edit.index=decks[preset].leaderId===id?preset:id;editor();break
     case 'tab':deckTab=v;editor();$('.catalog').scrollTop=0;break
     case 'plus':edit.cards.push(v);editor();break
     case 'minus':edit.cards.splice(edit.cards.indexOf(v),1);editor();break
@@ -1963,7 +2752,7 @@ function route(k,v,el){
     case 'rewind':showReview(...v.split(',').map(Number));break
     case 'prize':
       if(!journal.won.includes(id)){
-        foe=id;dismiss();redraw();toast('已选择对手「'+decks[id].leader+'」，点击开始对战')
+        foe=id;dismiss();redraw();toast('已选择「'+decks[id].name+'」，点击单人挑战')
       }else{
         if(decks[preset].group!==decks[id].group)preset=id
         savePref('favorite',preset);dismiss();redraw()
@@ -1997,9 +2786,10 @@ function route(k,v,el){
       if(!step({kind:'swap',id}))return toast('已换过两张牌')
       selected=p.hand.find(c=>!$('.starting [data-v="'+c.id+'"]'))?.id
       ding('move');redraw();break
-    case 'first':record.first=id;checkpoint();redraw();break
+    case 'first':record.first=id;if(room)saveRoom();else checkpoint();redraw();break
     case 'begin':step({kind:'begin',first:record.first});ding('open');refresh();break
     case 'exit':
+      if(room&&g.phase==='swap'){route('exit-room');break}
       popup('exit',g.phase==='swap'?'退出换牌？':'确定认输？',`<p>${g.phase==='swap'?'将放弃当前起手牌并删除本场进度。':'本场对战将结束。'}</p>`,
         btn('close','继续','ghostbtn')+btn(g.phase==='swap'?'home':'concede',g.phase==='swap'?'退出':'认输','gold'));break
     case 'concede':step({kind:'concede'});refresh();break
@@ -2047,7 +2837,7 @@ function route(k,v,el){
     case 'passok':play({kind:'pass'});break
   }
 }
-const locked=()=>dialog==='result'||dialog==='revive'
+const locked=()=>['result','revive','leave-ask','gone'].includes(dialog)
 // A hold previews a card without exchanging, selecting or playing it.
 let holdTimer,press=null,skipClickUntil=0
 function stopHold(){
@@ -2121,5 +2911,6 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.classList.contains('valid'))e.target.click()
 })
 redraw()
+checkInvite()
 
 })()</script></body></html>
