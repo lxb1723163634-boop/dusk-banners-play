@@ -715,7 +715,26 @@ button{touch-action:manipulation}
 .lobby .loadout{width:min(var(--size),1180px);gap:clamp(16px,3vw,48px);align-items:center}
 .deck-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px}
 .deck-tabs button{min-height:37px;padding:5px 2px;font-size:14px}
-.deck-tabs button em{font-size:9px}
+.loadout .deck-tabs svg{color:var(--gold);margin-right:2px}
+.deck-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.deck-sources button{justify-content:start;gap:9px;padding:7px;border:1px solid var(--line);background:#0a1219bf;text-align:left}
+.deck-sources button:hover{border-color:var(--gold)}
+.deck-sources button>svg{margin-left:auto;color:var(--gold)}
+.deck-sources small{display:block;color:var(--sub);font-size:12px}
+.deck-sources+h3{font-size:17px;margin-top:17px;color:var(--gold)}
+@media(max-width:480px){
+ .deck-sources{gap:5px}
+ .deck-sources button{gap:6px;font-size:14px;padding:6px 4px}
+ .deck-sources .thumb{width:31px;height:39px}
+ .deck-sources button>svg{display:none}
+ .deck-sources small{font-size:11px}
+ .popup footer:has([data-do="sources"]) button{padding-inline:10px}
+}
+@media(max-width:365px){
+ .deck-sources .thumb{display:none}
+ .deck-sources button{justify-content:center;text-align:center}
+ .loadout .deck-tabs svg{width:12px}
+}
 .launches{display:grid;gap:10px;align-self:center}
 .launches .start{font-size:clamp(17px,2.3vh,24px);height:clamp(41px,5.4vh,58px)}
 .friend-launch{display:flex;min-height:48px;gap:11px;padding:9px 10px;
@@ -1126,6 +1145,49 @@ function validDeck(d,collection=owned){
     if(f.spell) specials++
   }
   return specials<=10 && d.cards.length-specials>=22
+}
+
+
+
+// In solo play the fourth standard deck supplies a playable starting list for
+// the editable slot. Its numeric ID stays compatible with old match records.
+const soloSlots=factions.map((_,group)=>{
+  const ids=decks.filter(d=>d.group===group).map(d=>d.index)
+  return {fixed:ids.slice(0,3),custom:ids[3]}
+})
+const isCustomSlot=id=>soloSlots[decks[id].group].custom===id
+const copyDeck=d=>({index:d.index,cards:[...d.cards]})
+
+// Keep all old per-preset edits available as read-only sources. Only one
+// copy per faction can be active. A new save always takes precedence.
+function readLoadouts({saved,pick,legacy,favorite},collection){
+  const known=id=>Number.isInteger(id)&&decks[id]
+  const oldPick=known(favorite)?favorite:0
+  const custom={},archives={}
+  for(const [group,slots] of soloSlots.entries()){
+    const allowed=d=>validDeck(d,collection)&&decks[d.index].group===group
+    const ids=[...slots.fixed,slots.custom]
+    for(const id of ids){
+      if(allowed(legacy?.[id]))archives[id]=copyDeck(legacy[id])
+    }
+    const prior=ids.includes(oldPick)&&archives[oldPick]?oldPick:ids.find(id=>archives[id])
+    const source=allowed(saved?.[group])?saved[group]:archives[prior]
+    if(source)custom[group]=copyDeck(source)
+  }
+  const initial=archives[oldPick]?soloSlots[decks[oldPick].group].custom:oldPick
+  return {custom,archives,preset:known(pick)?pick:initial}
+}
+
+function soloDeck(slot,custom){
+  const base=decks[slot]
+  if(!isCustomSlot(slot))return base
+  const d=custom[base.group]||base
+  return {...decks[d.index],name:'自定义',cards:d.cards}
+}
+
+function customMatch(r){
+  if(r.custom!=null)return r.custom===true
+  return r.version===2&&(r.slot!==r.deck.index||r.deck.cards.join()!==decks[r.slot].cards.join())
 }
 
 
@@ -2310,6 +2372,7 @@ class BattleMusic {
 
 
 
+
 const $=q=>document.querySelector(q)
 const root=$('#root'), mod=$('#modal')
 const icoPaths={
@@ -2365,20 +2428,19 @@ function loadPref(key,fallback=null){
 function savePref(key,obj){
   try{localStorage.setItem('dusk.'+key,JSON.stringify(obj));return true}catch{return false}
 }
-const custom=loadPref('lists',{})
 const journal=readJournal(loadPref('journal'))
 let collection=inventory(journal.won),record=null,award=null,reviewState=null
+const loadouts=readLoadouts({
+  saved:loadPref('customByGroup'),pick:loadPref('soloPick'),
+  legacy:loadPref('lists'),favorite:loadPref('favorite')
+},collection)
+const {custom,archives}=loadouts
 let room=null,joining=false
 const rival=()=>challengers[record?.opponent]
 const opponentName=()=>room?'好友':rival()?.alias||'电脑'
-let preset=loadPref('favorite',0),foe=-1,g=null,selected=null,
+let preset=loadouts.preset,foe=-1,g=null,selected=null,
   dialog='',actions=[],edit=null,deckTab='all',timer,noticeTimer,oldFocus
-if(!Number.isInteger(preset)||!decks[preset])preset=0
-const current=()=>{
-  const saved=custom[preset],base=decks[preset]
-  if(!validDeck(saved,collection)||decks[saved.index].group!==base.group)return base
-  return {...decks[saved.index],cards:saved.cards}
-}
+const current=()=>soloDeck(preset,custom)
 const lookup=id=>g?.p.flatMap(p=>[...p.hand,...p.field.flat(),...p.grave,...p.pile]).find(c=>c.id===id)
 const music=new BattleMusic(musicTracks,new Audio(),showTrack)
 const mixer=new SoundMixer(music.player,loadPref('volumes',loadPref('sound',true)),window.AudioContext||window.webkitAudioContext)
@@ -2474,7 +2536,7 @@ function toast(s){
 }
 const compact=()=>matchMedia('(max-width:950px), (max-height:540px), (pointer:coarse)').matches
 const canShare=/^https?:$/.test(location.protocol)&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname)
-const gameVersion='?v=5'
+const gameVersion='?v=6'
 async function shareGame(){
   const url=location.origin+location.pathname+gameVersion
   if(navigator.share){
@@ -2506,9 +2568,12 @@ function header(right=''){
 }
 const heading=(text)=>`<h1><i></i>${text}<i></i></h1>`
 function deckButtons(index,action){
-  return decks.filter(d=>d.group===decks[index].group).map(d=>{
-    const mine=d.index===index
-    return btn(action,d.name+(action==='preset'&&custom[d.index]?'<em>◆</em>':''),mine?'on':'',d.index,'aria-pressed="'+mine+'"')
+  const {fixed,custom:slot}=soloSlots[decks[index].group]
+  const solo=action==='preset'
+  const choices=solo?[slot,...fixed]:[...fixed,slot]
+  return choices.map(id=>{
+    const label=solo&&id===slot?icon('edit',14)+'自定义':decks[id].name
+    return btn(action,label,id===index?'on':'',id,'aria-pressed="'+(id===index)+'"')
   }).join('')
 }
 function roomURL(ticket){
@@ -2703,7 +2768,7 @@ function lobby(){
         'faction'+(side===i?' active':''),i,`style="--tint:${f.color}" aria-pressed="${side===i}"`)).join('')}</div>
       <div class="mobile-perk">${factions[side].name} · ${factions[side].perk}</div>
       <div class="loadout">
-        <div class="pick"><div class="eyeline">我的流派 ${btn('edit',icon('edit',14)+'编辑牌组','text-btn')}</div>
+        <div class="pick"><div class="eyeline">我的流派 ${isCustomSlot(preset)?btn('edit',icon('edit',14)+'编辑牌组','text-btn'):btn('view-preset',icon('cards',15)+'查看牌组','text-btn')}</div>
         <div class="tabs deck-tabs">${deckButtons(preset,'preset')}</div></div>
         <div class="launches"><div class="launch">${btn('start',icon('cross',21)+'单人挑战','gold start')}</div>
         ${btn('create-room',icon('friends',21)+'好友对战','friend-launch','','aria-label="好友对战 · 创建房间"')}</div>
@@ -2739,7 +2804,7 @@ function swapScreen(){
     ${heading('起手换牌')}
     <div class="versus"><strong>${factions[p.group].name}</strong>　${room?d.name:d.leader}　 <em>VS</em>　 <strong>${factions[o.group].name}</strong>　${room?decks[o.index].name:rival().alias+' · '+rival().name}</div>
     <div class="starting">${p.hand.map(c=>card(c,'swap',c.id,c.id===selected?'fresh':'')).join('')}</div>
-    <div class="swapnote" id="tip">${wait?'已确定手牌，正在等好友换牌。':(p.swaps===0?(compact()?'点牌看技能，确认后换牌。':'悬停看技能，点击换牌。'):p.swaps===2?'换牌完成。':'还可以换 1 张。')+' '+(room||!custom[preset]?d.tip:'')}</div>
+    <div class="swapnote" id="tip">${wait?'已确定手牌，正在等好友换牌。':(p.swaps===0?(compact()?'点牌看技能，确认后换牌。':'悬停看技能，点击换牌。'):p.swaps===2?'换牌完成。':'还可以换 1 张。')+' '+(room||!customMatch(record)?d.tip:'')}</div>
     <div class="match-controls">${g.chooser===0?`<label>首局先手</label><div class="tabs">${btn('first','我方',chooseFirst===0?'on':'',0)}${btn('first','对手',chooseFirst===1?'on':'',1)}</div>`:`<div>${room&&g.chooser===1?'好友决定先手':party(g.starter)+'先手'}</div>`}
     ${btn('begin',wait?'等待好友':'进入对战','gold','',wait?'disabled':'')}<div>可换牌 <b>${2-p.swaps}</b> / 2</div></div></section>`
 }
@@ -2813,6 +2878,7 @@ function schedule(){
   if(!room&&g?.phase==='play'&&g.turn===1&&!dialog)timer=setTimeout(()=>play(botMove(g)),840)
 }
 function dismiss(){
+  if(dialog==='sources'){editor();return}
   hideHelp()
   dialog='';mod.innerHTML='';root.inert=false;oldFocus?.focus?.({preventScroll:true});schedule()
 }
@@ -2849,13 +2915,15 @@ function step(e){
 }
 function enterRecord(r){
   record=r
-  preset=r.slot
+  preset=customMatch(r)?soloSlots[decks[r.slot].group].custom:r.slot
   g=replay(record,collection)
   award=null
   ding('open');refresh()
 }
 function beginMatch(d,o){
-  enterRecord(newRecord(d,o.id,preset))
+  const r=newRecord(d,o.id,preset)
+  r.custom=isCustomSlot(preset)
+  enterRecord(r)
   checkpoint()
 }
 function goHome(){
@@ -2917,8 +2985,8 @@ function leaderPanel(i){
     <h3>${d.ability}</h3><p>${desc}</p><hr><p>${factions[p.group].name} · ${factions[p.group].perk}</p>`,
     btn('close','返回','ghostbtn')+(can?btn('call','发动技能','gold'):''))
 }
-function listCards(items,title){
-  popup('list',title,items.length?`<div class="spread">${items.map(c=>card(c,'list-info',c.name)).join('')}</div><p id="list-tip">点选卡牌查看技能。</p>`:'<p>这里暂时没有卡牌。</p>','',true)
+function listCards(items,title,foot=''){
+  popup('list',title,items.length?`<div class="spread">${items.map(c=>card(c,'list-info',c.name)).join('')}</div><p id="list-tip">点选卡牌查看技能。</p>`:'<p>这里暂时没有卡牌。</p>',foot,true)
 }
 function showRules(){
   const tips=[
@@ -2926,7 +2994,7 @@ function showRules(){
     ['出牌与停手','起手 10 张，最多换 2 张。各轮流出一张牌、发动一次领袖技能或本局停手。先点手牌，再点高亮排或目标。点选特殊牌后按提示打出。再点一次手牌可取消选择。'],
     ['手机操作','左右滑动手牌。点选后按「技能」看效果，或长按牌面查看，松手后点空白处收起。点自己的领袖头像可发动技能。'],
     ['留牌到下一局','停手后本局不能再行动，但对手可以继续。手牌用尽时自动停手。胜方下局先手，牌桌清空，手里剩下的牌继续用。除特殊效果外，局间不补牌。'],
-    ['组建牌组','选择一位领袖，至少 22 张本阵营或中立单位，最多 10 张特殊牌。英雄计入单位。阵营标志代表不同的被动能力。'],
+    ['组建牌组','每个阵营有一个自定义位和三套固定预组。选「自定义」再点「编辑牌组」，也可查看默认牌组后复制编辑。选择一位领袖，至少 22 张本阵营或中立单位，最多 10 张特殊牌。英雄计入单位。'],
     ['集合怎么用','起手同名牌通常只留一张。手里一张石背狼，牌库里两张，打一张就有三张上场。若三张都在手里，会一起打出，消耗三张手牌。'],
     ['天气怎么用','霜冻压近战，浓雾压远程，暴雨压攻城。天气对双方生效，晴天全部清除。鼠标悬停在手里的天气牌上，可以比较出牌前后双方总分。'],
     ['好友对战','点「好友对战」创建双人房。将邀请链接发给好友，两边选好预组后点「准备对战」。双方都确认换牌后开打。每局结束各点一次「下一局」。保持原页面在线，短暂断线会自动重连。好友房不消耗或授予单人首胜奖励。'],
@@ -2936,14 +3004,34 @@ function showRules(){
     <h3>阵营能力</h3>${factions.map(f=>`<p><b>${f.name}</b>　${f.perk}</p>`).join('')}
     <h3>能力与特殊牌</h3>${Object.entries(effects).filter(([k])=>k!=='普通').map(([a,b])=>`<p><b>${a}</b>　${b}</p>`).join('')}</div>`,btn('close','知道了','gold'))
 }
+function startEdit(d,tab='all'){
+  edit=copyDeck(d)
+  deckTab=tab
+  editor()
+}
+function deckSources(){
+  const {group}=decks[edit.index]
+  const list=decks.filter(d=>d.group===group)
+  const row=(d,old=false)=>{
+    const source=old?archives[d.index]:d
+    const leader=decks[source.index]
+    return btn(old?'load-old':'load-standard',`<span class="thumb">${art(leader.portrait,true)}</span>
+      <span>${d.name}<small>${leader.leader} · ${source.cards.length} 张</small></span>${icon('right',15)}`,'',d.index)
+  }
+  const old=list.filter(d=>archives[d.index])
+  popup('sources','载入牌组',`<p>载入后替换当前草稿，保存才会更新自定义牌组。</p>
+    <div class="deck-sources">${list.map(d=>row(d)).join('')}</div>
+    ${old.length?`<h3>旧版自组牌</h3><div class="deck-sources">${old.map(d=>row(d,true)).join('')}</div>`:''}`,
+    btn('close','返回编辑','ghostbtn'))
+}
 function editor(){
-  const d=decks[preset],p=edit
+  const d=decks[edit.index],p=edit
   const special=p.cards.filter(n=>faces[n].spell).length
   const names=Object.values(faces).filter(c=>[d.group,-1].includes(c.side)&&collection[c.name])
   const vis=names.filter(c=>deckTab==='all'||(deckTab==='prizes'?c.opponent!=null:deckTab==='hero'?c.hero:deckTab==='in'?p.cards.includes(c.name):c.row===+deckTab))
   const scroll=$('.catalog')?.scrollTop||0
   const group=d.group*2
-  popup('editor',factions[d.group].name+' · 编辑牌组',
+  popup('editor',factions[d.group].name+' · 自定义牌组',
     `<div class="leads">${[group,group+1].map(i=>btn('cmd',`<span class="thumb">${art(decks[i].portrait,true)}</span><span><b>${decks[i].leader}</b><small>${decks[i].ability}</small></span>`,i===decks[p.index].leaderId?'on':'',i,'data-leader="'+i+'"')).join('')}</div>
     <div class="filter">${[['all','全部'],['in','已带'],['0','近战'],['1','远程'],['2','攻城'],['3','机动'],['hero','英雄'],['-1','特殊'],['prizes','首胜']].map(([v,t])=>btn('tab',t,v===deckTab?'on':'',v)).join('')}</div>
     <div class="catalog">${vis.map(c=>{
@@ -2951,7 +3039,7 @@ function editor(){
       return `<article data-name="${c.name}" class="${n?'included':''}"><span class="thumb">${art(c.art)}</span><div><b>${c.name}</b><small>${c.spell?'特殊':rows[c.row]+' '+c.power+(c.row===3?'': ' · '+skill(c))}</small></div>
         ${btn('minus','−','adjust',c.name,'aria-label="移除'+c.name+'" '+(n?'':'disabled'))}<strong>${n}/${collection[c.name]}</strong>${btn('plus','+','adjust',c.name,'aria-label="加入'+c.name+'" '+(n>=collection[c.name]?'disabled':''))}</article>`
     }).join('')||`<p class="empty">${deckTab==='prizes'?'首次打赢本阵营任一电脑流派后，可在这里加入奖励牌。':'没有该类型的牌'}</p>`}</div>`,
-    `<div class="counts">单位 ${p.cards.length-special} / 至少 22　特殊 ${special} / 至多 10</div>`+btn('factory','恢复预组','ghostbtn')+btn('save','保存牌组','gold','',validDeck(p,collection)?'':'disabled'),true)
+    `<div class="counts">单位 ${p.cards.length-special} / 至少 22　特殊 ${special} / 至多 10</div>`+btn('sources','载入牌组','ghostbtn')+btn('save','保存自定义','gold','',validDeck(p,collection)?'':'disabled'),true)
   $('.catalog').scrollTop=scroll
 }
 
@@ -3016,7 +3104,7 @@ function showCollection(){
     </div>`
   }).join('')
   popup('collection',`首胜收藏 · ${unlocked} / ${prizes.length}`,
-    `<p class="legend">首次击败每位牌手可得一张牌。奖励牌可加入本阵营的单人自定牌组。</p>
+    `<p class="legend">首次击败每位牌手可得一张牌。奖励牌可加入本阵营的单人自定义牌组。</p>
     <div class="prize-grid">${tiles}</div>`,'',true)
 }
 function showRecent(){
@@ -3026,7 +3114,7 @@ function showRecent(){
     const result=state.history.map(h=>h.totals.join('∶')).join('　')
     return btn('review',`<span class="thumb">${art(prizes[d.id].art)}</span>
       <span><b>${factions[mine.group].name} 对 ${d.alias} · ${factions[d.group].name}</b>
-      <small>${decks[r.slot].name} · ${d.name}　${result}</small></span>
+      <small>${customMatch(r)?'自定义':decks[r.slot].name} · ${d.name}　${result}</small></span>
       <span class="outcome ${state.winner===0?'winning':''}">${title} ${icon('right',13)}</span>`,'report',i)
   })
   popup('recent','对局复盘',matches.length?`<p>最近 ${matches.length} 场，选择一场逐手查看。</p>${matches.join('')}`:'<p class="empty">完成一场对战后，就能在这里逐手复盘。</p>')
@@ -3174,20 +3262,30 @@ function route(k,v,el){
     case 'rules':showRules();break
     case 'group':
     case 'preset':
-      preset=k==='group'?(decks[preset].group===id?preset:id*2):id
-      savePref('favorite',preset);ding('pick');redraw();break
-    case 'edit':
-      edit={index:current().index,cards:[...current().cards]};deckTab='all';editor();break
-    case 'cmd':edit.index=decks[preset].leaderId===id?preset:id;editor();break
+      if(k==='preset'&&id===preset&&isCustomSlot(id)){startEdit(current());break}
+      preset=k==='group'?(decks[preset].group===id?preset:soloSlots[id].fixed[0]):id
+      savePref('soloPick',preset);ding('pick');redraw();break
+    case 'view-preset':{
+      const d=decks[preset]
+      listCards(d.cards.map(n=>faces[n]),d.name+' · 默认牌组',btn('edit','复制到自定义','gold'))
+      break
+    }
+    case 'edit':startEdit(current());break
+    case 'cmd':edit.index=id;editor();break
     case 'tab':deckTab=v;editor();$('.catalog').scrollTop=0;break
     case 'plus':edit.cards.push(v);editor();break
     case 'minus':edit.cards.splice(edit.cards.indexOf(v),1);editor();break
-    case 'factory':edit={index:preset,cards:[...decks[preset].cards]};editor();break
-    case 'save':
+    case 'sources':deckSources();break
+    case 'load-standard':startEdit(decks[id]);break
+    case 'load-old':startEdit(archives[id]);break
+    case 'save':{
       if(!validDeck(edit,collection))return
-      if(edit.index===preset&&[...edit.cards].sort().join() === [...decks[preset].cards].sort().join())delete custom[preset]
-      else custom[preset]=edit
-      dismiss();redraw();toast(savePref('lists',custom)?'牌组已保存':'浏览器未能保存，牌组仅在本次打开时可用');break
+      const group=decks[edit.index].group
+      custom[group]=copyDeck(edit)
+      preset=soloSlots[group].custom
+      savePref('soloPick',preset)
+      dismiss();redraw();toast(savePref('customByGroup',custom)?'已保存到'+factions[group].name+'自定义牌组':'浏览器未能保存，牌组仅在本次打开时可用');break
+    }
     case 'opponents':showOpponents();break
     case 'rival-group':rivalGroup=id;showOpponents();break
     case 'unbeaten':unbeatenOnly=!unbeatenOnly;showOpponents();break
@@ -3210,9 +3308,7 @@ function route(k,v,el){
       if(!journal.won.includes(id)){
         foe=id;dismiss();redraw();toast('已选择「'+challengers[id].alias+'」，点击单人挑战')
       }else{
-        if(decks[preset].group!==challengers[id].group)preset=challengers[id].index
-        savePref('favorite',preset);dismiss();redraw()
-        edit={index:current().index,cards:[...current().cards]};deckTab='prizes';editor()
+        startEdit(soloDeck(soloSlots[challengers[id].group].custom,custom),'prizes')
       }
       break
     case 'pause':goHome();break
