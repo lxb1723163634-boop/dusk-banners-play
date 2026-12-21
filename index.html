@@ -3,13 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101315">
-<meta name="description" content="五个阵营、二十套流派。创建房间邀请好友，或独自挑战二十位对手。">
+<meta name="description" content="五个阵营、二十套预组。挑战五十位牌手，赢取首胜奖励，或创建房间邀请好友对战。">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="暮境战旗">
 <meta property="og:title" content="暮境战旗 · 三排卡牌对战">
-<meta property="og:description" content="选一套流派，点开邀请与朋友对战，或挑战二十套电脑牌组。">
+<meta property="og:description" content="选择阵营，挑战五十位牌手，或分享邀请链接与朋友对战。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%23132333' width='64' height='64' rx='13'/%3E%3Cpath d='M9 10H55L50 43L32 57L14 43ZM32 8V48M17 19L32 28L47 19M18 31L32 40L46 31' fill='none' stroke='%23e9c47e' stroke-width='3'/%3E%3C/svg%3E">
 <title>暮境战旗 · 好友对战与单人挑战</title>
 <style>.realm{background-image:url(./realm.jpg)}
@@ -19,6 +19,7 @@
 .frost{background-image:url(./frost.jpg)}
 .rewards{background-image:url(./rewards.jpg)}
 .victors{background-image:url(./victors.jpg)}
+.challengers{background-image:url(./challengers.jpg)}
 *{box-sizing:border-box}
 :root{color-scheme:dark;--gold:#e9c47e;--pale:#faebc8;--ink:#0b1014;--sub:#c7c1b4;--line:#d5b27457;--panel:#0b1319ed;--serif:"STZhongsong","Songti SC","Noto Serif SC","SimSun",serif;--ui:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;--head:clamp(60px,9vh,92px)}
 body{margin:0;color:#fff5dc;background:#0a1014;font:15px/1.55 var(--ui);-webkit-font-smoothing:antialiased}
@@ -84,10 +85,10 @@ h1 i:last-child{transform:rotate(180deg);margin-left:-.18em}
 .loadout{width:min(var(--size),1130px);display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,.95fr) minmax(0,1fr);gap:clamp(18px,4.1vw,75px);align-items:end}
 .eyeline{justify-content:space-between;color:#f4e9d5;font-size:14px;letter-spacing:.08em;margin:0 0 9px}
 .text-btn{color:var(--gold);font-size:13px}
-.tabs,.picker,.ghostbtn,.filter button,.leads button,.foes button{background:#0a1219cd;border:1px solid #a98e61a6;box-shadow:inset 0 1px 0 #d6c5a61c}
+.tabs,.picker,.ghostbtn,.filter button,.leads button{background:#0a1219cd;border:1px solid #a98e61a6;box-shadow:inset 0 1px 0 #d6c5a61c}
 .tabs,.picker{min-height:43px;width:100%;color:#dbd2be;font-size:clamp(13px,1.08vw,17px)}
 .tabs button{flex:1;padding:10px 4px;white-space:nowrap;align-self:stretch}
-.on,.leads .on,.filter .on,.foes .on{background:linear-gradient(0deg,#83572e80,#ab824232);box-shadow:inset 0 0 0 1px #edc379b5;color:#ffdc94}
+.on,.leads .on,.filter .on{background:linear-gradient(0deg,#83572e80,#ab824232);box-shadow:inset 0 0 0 1px #edc379b5;color:#ffdc94}
 .picker{justify-content:space-between;padding:0 15px}
 .picker svg{color:var(--gold)}
 .gold,.ghostbtn{min-height:42px;font-weight:600;padding:9px 21px;white-space:nowrap;letter-spacing:.06em}
@@ -253,10 +254,9 @@ summary{cursor:pointer;color:var(--gold);margin:10px 0}
 .thumb .pic:not(.banners){aspect-ratio:.8;top:0}
 .spread,.filter{flex-wrap:wrap;justify-content:center;gap:12px;padding:9px}
 .spread .card{--cw:clamp(100px,10vw,140px)}
-.foes,.catalog,.leads{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.foes button,.leads button{padding:7px;text-align:left;justify-content:start;gap:12px}
-.foes button:first-child{grid-column:1/-1;justify-content:center}
-.foes small,.catalog small,.leads small{display:block;color:var(--sub);font-size:12px}
+.catalog,.leads{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.leads button{padding:7px;text-align:left;justify-content:start;gap:12px}
+.catalog small,.leads small{display:block;color:var(--sub);font-size:12px}
 .filter{margin:10px 0;gap:6px}
 .filter button{padding:5px 14px;font-size:14px}
 .catalog{grid-template-columns:repeat(auto-fill,minmax(253px,1fr));max-height:45vh;overflow-y:auto;padding-right:6px}
@@ -312,7 +312,7 @@ summary{cursor:pointer;color:var(--gold);margin:10px 0}
  .match-controls{gap:10px;flex-wrap:wrap;font-size:13px}.match-controls .gold{min-width:116px;padding:8px;font-size:14px}
  .versus,.swapnote{font-size:12px}.popup{padding:17px 13px}
  .popup footer{flex-wrap:wrap;gap:9px}.filter button{font-size:11px;padding:2px 6px}.filter{margin:2px}
- .foes button,.leads button{font-size:13px;gap:5px}.leads small{font-size:10px}
+ .leads button{font-size:13px;gap:5px}.leads small{font-size:10px}
  .counts{width:100%;margin:0}.catalog{max-height:39vh}.leads{align-items:stretch}
  .battle{--sidebar:96px;grid-template-columns:var(--sidebar) minmax(0,1fr);--hh:135px}
  .sides{grid-template-rows:1fr 34px 1fr}.piles svg,.rowname svg,.status svg,.midline .text-btn{display:none}
@@ -398,7 +398,6 @@ button.card:hover,.hand .card:hover{translate:0 0}
  .report{font-size:13px;gap:7px}
  .popup[aria-label^="第 "] footer .gold,.popup[aria-label^="第 "] footer .ghostbtn{padding:4px 6px;gap:2px;font-size:13px}
  .resume{font-size:12px;gap:2px;padding:5px}
- .foes button{min-width:0}.foes .thumb{display:none}
  .legend{padding:0 8px}
 }
 @media(max-width:525px){
@@ -442,7 +441,7 @@ button{touch-action:manipulation}
  .filter button{min-height:34px}
  .catalog article{gap:5px}
  .popup .gold,.popup .ghostbtn{min-height:43px}
- .payout small,.foes small,.leads small{font-size:12px}
+ .payout small,.leads small{font-size:12px}
  .signature>span:last-child{line-height:1.3}
  .handbar .buttons .quiet{min-height:36px}
  .hand{overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#8d7548 transparent}
@@ -580,11 +579,8 @@ button{touch-action:manipulation}
  .popup .touch-info .large{--cw:clamp(75px,25vw,110px)}
  .filter{padding:7px 2px;gap:5px}
  .filter button{padding:3px 8px;font-size:13px}
- .foes button,.leads button{font-size:14px}
+ .leads button{font-size:14px}
  .leads button .thumb{width:33px;height:40px}
- .foes{grid-template-columns:1fr}
- .foes .thumb{display:block;width:37px;height:46px}
- .foes button{gap:12px}
  .popup .content .catalog{max-height:40dvh}
  .popup .content .catalog .thumb{height:46px;width:37px}
  .catalog article{font-size:14px}
@@ -816,6 +812,69 @@ button{touch-action:manipulation}
  .copyinvite svg,.friend-launch svg,.launches .start svg{display:none}
  .room-screen h1{font-size:22px}
 }
+
+/* The six-row portrait sheet is shared by the roster and the reward cards. */
+.challengers{background-size:500% 600%;transform:scale(1.095,1.025)}
+.rival-tools{position:sticky;top:0;z-index:1;background:linear-gradient(110deg,#1d252d,#161e24);box-shadow:0 6px 12px #030a1038;padding:0 0 9px}
+.rival-groups,.rival-grid,.rival-deck{display:grid;gap:9px}
+.rival-groups{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.rival-tools button{padding:6px 10px;min-height:36px;gap:4px;border:1px solid #a98e6169;font-size:14px}
+.rival-tools button:not(.on){background:#0c141c87;color:#dacfb9}
+.rival-tools button:hover:not(:disabled),.rival:has(button:hover){border-color:var(--gold)}
+.rival-progress,.rival,.rival-preview{display:flex;align-items:center;gap:9px}
+.rival-progress{margin-top:8px;color:var(--sub);font-size:14px}
+.rival-progress>span{margin-right:auto;white-space:nowrap}
+.rival-progress b,.rival-info strong,.rival-deck strong,.rival-preview small{color:var(--gold)}
+.rival-grid,.rival-deck{grid-template-columns:repeat(3,minmax(0,1fr));padding:2px 0}
+.rival-grid .empty{grid-column:1/-1}
+.rival{gap:0;text-align:left;border:1px solid #9b875a65;box-shadow:inset 3px 0 var(--ink);background:linear-gradient(115deg,color-mix(in srgb,var(--ink) 24%,#0a1219),#0a1219dc)}
+.rival.chosen-rival{border-color:var(--gold);background:linear-gradient(90deg,#573d27,#261e19)}
+.pick-rival{flex:1;min-width:0;padding:7px 5px 7px 10px;gap:10px;text-align:left;justify-content:start}
+.rival .thumb,.rival-preview .thumb{width:61px;height:76px;border:1px solid #cfb47b70}
+.rival-info{font-size:13px;line-height:1.55}
+.rival-info strong{font:700 18px var(--serif)}
+.rival-info small{font-size:12px;color:var(--sub);margin-left:4px}
+.rival-info>span,.rival-preview small{display:block}
+.rival-reward{font-size:12px;color:#e9cd96}
+.rival-reward.won{color:#9ed2ad}
+.rival-reward svg{vertical-align:middle}
+.rival-list{flex-direction:column;flex-shrink:0;gap:5px;margin-right:5px;width:43px;min-height:58px;font-size:12px;color:var(--gold);border-left:1px solid #b3956340}
+.rival-list:hover{background:#b9945420}
+.rival-preview{text-align:left;justify-content:center;gap:16px;margin:0 0 12px;line-height:1.6;font-size:15px}
+.rival-deck{gap:4px 10px}
+.rival-deck>div{display:flex;align-items:center;gap:8px;text-align:left;padding:9px 10px;font-size:14px;background:#0a12198c;border-bottom:1px solid #bba16d36}
+.rival-deck small{flex:1;font-size:12px;color:var(--sub)}
+.popup footer:has([data-do="next-rival"]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.popup footer:has([data-do="next-rival"]) button{font-size:clamp(13px,4vw,16px);letter-spacing:0;padding:8px 2px}
+@media(max-width:960px){
+ .rival-grid,.rival-deck{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:670px){
+ .rival-groups{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .rival-grid,.rival-deck{grid-template-columns:minmax(0,1fr);gap:6px}
+ .rival-progress{font-size:12px;gap:4px;margin-top:6px}
+ .rival-tools button{padding:5px;min-height:38px;font-size:13px}
+ .rival-tools{padding-bottom:6px}
+ .rival-list{min-height:65px;width:49px}
+ .rival-info{font-size:14px}
+ .rival-info small,.rival-reward{font-size:13px}
+ .rival-preview{gap:9px;font-size:14px}
+ .rival-deck>div{padding:10px 12px}
+}
+@media(max-width:370px){
+ .rival-progress button{font-size:12px;padding:4px}
+ .rival-progress button svg{display:none}
+ .rival-info{font-size:12px}
+ .rival-info strong{font-size:16px}
+ .rival-list{width:41px}
+ .rival .thumb{width:54px;height:67px}
+ .pick-rival{gap:7px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .rival-tools{position:static}
+ .rival-groups{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .rival-tools button{font-size:12px;padding:4px;min-height:32px}
+}
 </style></head>
 <body><div class="realm backdrop"></div>
 <main id="root"></main><div id="modal"></div><div id="toast" role="status"></div>
@@ -981,7 +1040,54 @@ const decks=styles.map(([leaderId,name,list,tip],index)=>({
   ...classicDecks[leaderId],index,name,tip,cards:expand(list)
 }))
 const leaderOf=p=>decks[p.index].leaderId
-// The position in this array identifies the opponent's preset, not the player's deck.
+// Keep the first twenty IDs stable. New opponents use a standard leader and
+// their own list of starting cards. They never need a player's unlocks.
+const rivalLists=[
+  [0,"霜城铁工","逐日者 疏星客 驿道旅人3 烬衣客 垒石匠 灰披卫2 铜冠卫长 钟楼医官2 松岭斥候3 传声学徒2 炉城工班3 铸钟匠2 霜冻 灼烧 诱饵 号角2"],
+  [2,"双使行医","逐日者 草药师 巡回艺人 烬衣客 垒石匠 抄经人 银面使 面具医官2 宫廷侍医2 缄默卫2 夜鸦执政官 黑石护卫2 巡夜人2 回廊书记 长阶工团 黑塔守望者2 浓雾 晴天 灼烧 诱饵2 号角"],
+  [4,"三群天候","逐日者 草药师 驿道旅人 烬衣客 垒石匠2 石背狼2 苔角鹿2 岩洞长老 穴熊 霜牙兽王 翡翠鸦2 岩隼 白翼王 负石兽2 穿山兽3 霜冻 浓雾 暴雨 晴天 灼烧 号角"],
+  [6,"桦雁齐鸣","逐日者 疏星客 草药师 驿道旅人 垒石匠2 山径向导2 栗林信差 红枝长老 树庭医师2 霜林歌者 叶冠女王 踏枝客2 雁阵哨3 桦林客3 霜冻 灼烧 号角2"],
+  [8,"双焰号角","逐日者 疏星客 草药师 巡回艺人 驿道旅人 烬衣客 垒石匠2 岸卫3 鸣角人2 造船匠2 船医 雪原向导3 远航船 银冠领航员 冬魂先知 灼烧2 号角2"],
+  [1,"风雨围城","疏星客 草药师 驿道旅人3 烬衣客 垒石匠2 执旗人 巡城人2 铜冠卫长 钟楼医官2 松岭斥候 炉城工班3 窑场学徒 铸钟匠 石拱营2 霜冻 浓雾 暴雨 晴天 灼烧 诱饵"],
+  [3,"地契征调","逐日者 疏星客 草药师 驿道旅人 垒石匠2 地契官 面具医官 宫廷侍医 灰衣随从2 夜鸦执政官 黑石护卫 巡夜人 回廊书记2 长阶工团2 钟摆工团2 黑塔守望者2 暴雨 晴天 灼烧 诱饵3"],
+  [5,"鸦枭齐飞","逐日者 疏星客 草药师 驿道旅人 烬衣客 石背狼2 岩洞长老 穴熊 霜牙兽王 翡翠鸦3 夜枭2 鸣风鸟2 白翼王 负石兽2 穿山兽2 霜冻 暴雨 晴天 灼烧 号角2"],
+  [7,"伏林春狩","逐日者 疏星客 草药师 驿道旅人 烬衣客 垒石匠 山径向导 栗林信差2 树庭医师 霜林歌者 叶冠女王 踏枝客2 雁阵哨3 桦林客3 春狩官2 暴雨 晴天 灼烧 诱饵2"],
+  [9,"寒锋长号","逐日者 疏星客 草药师 驿道旅人3 烬衣客 岸卫2 鸣角人3 造船匠2 船医2 雪原向导3 远航船2 冬魂先知 霜冻2 暴雨 晴天2 号角"],
+  [0,"诱敌重卫","逐日者 疏星客 草药师 烬衣客 灰披卫3 钟楼卫2 执旗人2 巡城人2 铜冠卫长 钟楼医官2 松岭斥候2 传声学徒 商路密使 铸钟匠 石拱营 灼烧 诱饵3 号角2"],
+  [2,"三谍游说","逐日者 疏星客 草药师 巡回艺人2 驿道旅人 烬衣客 抄经人 银面使 地契官 面具医官 宫廷侍医 缄默卫2 灰衣随从 黑石护卫2 巡夜人 回廊书记 长阶工团 钟摆工团 黑塔守望者 暴雨 灼烧 诱饵 号角"],
+  [4,"狼蛛夜袭","逐日者 疏星客 巡回艺人 驿道旅人2 烬衣客 石背狼2 冬穴蛛3 苔角鹿2 岩洞长老 穴熊 霜牙兽王 鸣风鸟 岩隼2 负石兽2 穿山兽 浓雾 暴雨 晴天 灼烧 诱饵"],
+  [6,"霜林踏枝","逐日者 疏星客 草药师 烬衣客 山径向导2 栗林信差2 红枝长老2 树庭医师2 叶冠女王 踏枝客3 雁阵哨3 桦林客3 霜冻 暴雨 灼烧 号角2"],
+  [8,"造船医队","逐日者 疏星客 草药师 驿道旅人2 烬衣客 岸卫3 鸣角人 造船匠3 船医2 雪原向导2 远航船3 银冠领航员 冬魂先知 浓雾 灼烧 诱饵 号角2"],
+  [1,"铸钟密令","疏星客 草药师 巡回艺人2 驿道旅人2 垒石匠 巡城人 铜冠卫长 钟楼医官2 松岭斥候 传声学徒 商路密使 炉城工班2 工地领班2 铸钟匠2 石拱营2 霜冻 浓雾 晴天 灼烧 诱饵"],
+  [3,"灰袍暗火","逐日者 草药师 巡回艺人 驿道旅人3 烬衣客 地契官 宫廷侍医2 缄默卫2 灰衣随从2 夜鸦执政官 巡夜人2 回廊书记 长阶工团2 钟摆工团 黑塔守望者 暴雨 晴天 灼烧2 诱饵"],
+  [5,"鹿群风鸣","逐日者 疏星客 草药师 巡回艺人 驿道旅人 石背狼2 苔角鹿3 岩洞长老 霜牙兽王 翡翠鸦3 夜枭2 鸣风鸟 岩隼 白翼王 负石兽 穿山兽 霜冻 暴雨 晴天 灼烧 诱饵 号角"],
+  [7,"游弓列阵","逐日者 疏星客 草药师 驿道旅人 烬衣客 垒石匠 山径向导 栗林信差 风谷行者2 红枝长老 树庭医师 霜林歌者 叶冠女王 踏枝客2 雁阵哨3 春狩官 松针守望2 霜冻 灼烧 诱饵 号角2"],
+  [9,"四帆远征","逐日者 疏星客 巡回艺人2 驿道旅人2 垒石匠2 岸卫3 鸣角人 造船匠2 船医 雪原向导 远航船4 银冠领航员 冬魂先知 霜冻 浓雾 暴雨 灼烧 诱饵2"],
+  [0,"雾锁钟楼","逐日者 疏星客 草药师 驿道旅人2 烬衣客 垒石匠2 灰披卫3 铜冠卫长 钟楼医官 松岭斥候2 传声学徒 商路密使 炉城工班2 窑场学徒 铸钟匠2 浓雾 灼烧 诱饵 号角"],
+  [2,"双谍黑塔","逐日者 疏星客 草药师 驿道旅人 烬衣客 垒石匠2 抄经人 地契官 面具医官2 灰衣随从 夜鸦执政官 黑石护卫 巡夜人2 回廊书记2 长阶工团 黑塔守望者3 浓雾 灼烧 诱饵2 号角2"],
+  [4,"熊蛛狂袭","逐日者 巡回艺人 驿道旅人3 烬衣客 冬穴蛛3 苔角鹿2 岩洞长老2 穴熊2 霜牙兽王 岩隼2 白翼王 负石兽2 穿山兽 霜冻 浓雾 暴雨 晴天 诱饵"],
+  [6,"霜径信使","逐日者 疏星客 草药师 驿道旅人2 烬衣客 山径向导3 栗林信差2 红枝长老 树庭医师2 叶冠女王 雁阵哨3 桦林客3 松针守望 霜冻 灼烧2 号角2"],
+  [8,"雪岸双营","逐日者 疏星客 草药师 巡回艺人 驿道旅人2 烬衣客 垒石匠 岸卫3 造船匠3 船医2 雪原向导2 远航船2 银冠领航员 冬魂先知 晴天 灼烧 诱饵 号角2"],
+  [1,"石垒战鼓","逐日者 疏星客 草药师 巡回艺人2 烬衣客 垒石匠 执旗人 巡城人 铜冠卫长 钟楼医官2 松岭斥候2 传声学徒 炉城工班2 窑场学徒2 铸钟匠2 石拱营 浓雾 晴天 诱饵 号角"],
+  [3,"暗庭火网","逐日者 疏星客 草药师 驿道旅人 烬衣客 面具医官2 宫廷侍医 缄默卫2 灰衣随从 夜鸦执政官 黑石护卫2 巡夜人2 回廊书记 长阶工团2 钟摆工团2 黑塔守望者 霜冻 晴天 灼烧2 诱饵"],
+  [5,"冰雨飞羽","逐日者 疏星客 草药师 驿道旅人3 烬衣客 垒石匠 石背狼2 穴熊 霜牙兽王 翡翠鸦2 夜枭2 鸣风鸟2 岩隼2 白翼王 负石兽 霜冻 暴雨 晴天 灼烧 诱饵"],
+  [7,"歌者伏火","逐日者 疏星客 草药师 烬衣客 山径向导 栗林信差2 风谷行者 红枝长老 树庭医师2 霜林歌者2 叶冠女王 踏枝客3 雁阵哨3 春狩官 松针守望 霜冻 浓雾 诱饵2 号角"],
+  [9,"寒湾巡卫","逐日者 疏星客 草药师 巡回艺人2 驿道旅人3 垒石匠 岸卫3 鸣角人2 造船匠2 船医2 雪原向导 远航船2 冬魂先知 霜冻 浓雾 暴雨 晴天 诱饵 号角"]
+]
+const aliases=[
+  '阿铎','奥伦','维莎','埃文','岩爪','凌风','弥岚','绮拉','伊娜','兰德',
+  '柯温','伯恩','墨林','瑟雅','角焰','夜瞳','露洵','弥洛','雪影','格雷',
+  '雷蒙','薇拉','铁鬃','艾琳','老诺',
+  '卢卡','安瑟','苍拳','林恩','赛芙',
+  '米娅','洛因','碧翅','芙蕾','哈肯',
+  '奥德','黛雅','碎岩','苇泽','霜歌',
+  '莱娅','希尔','青鳞','芬恩','海铎',
+  '莱昂','芮安','白角','榛羽','欧文'
+]
+const challengers=[...decks,...rivalLists.map(([leaderId,name,list])=>({
+  ...classicDecks[leaderId],name,cards:expand(list)
+}))].map((d,id)=>({...d,id,alias:aliases[id]}))
+// The prize shares its challenger's permanent ID and portrait.
 const prizes=[
   ['报钟人',0,3,'士气'],['穹顶大师',2,8,'英雄'],
   ['银面信使',0,4,'间谍'],['紫晶医师',1,6,'英雄医生'],
@@ -992,11 +1098,17 @@ const prizes=[
   ['藏卷人',1,4,'医生'],['月影使',0,5,'间谍'],
   ['赤角山猫',0,6,'近战灼烧'],['雪羽鸮',1,7,'英雄'],
   ['秋林鹰使',3,7,'机动'],['赤松药师',0,4,'医生'],
-  ['霜湾斥候',3,7,'机动'],['老舵手',2,4,'士气']
+  ['霜湾斥候',3,7,'机动'],['老舵手',2,4,'士气'],
+  ['金狮卫长',0,8,'英雄'],['暮紫药师',1,3,'医生'],['苔甲野猪',0,7,''],['落枫猎手',3,6,'机动'],['灯塔守夜人',2,3,'士气'],
+  ['量城师',2,7,''],['银冠审判官',0,4,'近战灼烧'],['山林巨猿',0,8,'英雄'],['枯叶斥候',0,5,'近战灼烧'],['星盘舵手',3,6,'机动'],
+  ['拂晓号手',1,3,'士气'],['紫袍信差',3,6,'机动'],['琉璃蜓',1,3,'士气'],['白隼公爵',1,8,'英雄'],['冰港渔夫',0,7,''],
+  ['日冕长老',0,4,'士气'],['羽庭女爵',1,8,'英雄'],['碎石獾',0,4,'近战灼烧'],['林间药农',0,3,'医生'],['极光巫女',1,8,'英雄'],
+  ['长街提灯人',3,6,'机动'],['典籍学士',2,3,'士气'],['翠脊蜥',3,6,'机动'],['行歌诗人',0,3,'士气'],['破浪船长',0,4,'近战灼烧'],
+  ['蓝旗先锋',0,4,'近战灼烧'],['黑巷刀客',0,7,''],['雪岭牦牛',2,7,''],['红枫射手',1,7,''],['刻冰匠',2,7,'']
 ].map(([name,row,power,kind],opponent)=>{
-  const side=decks[opponent].group
+  const side=challengers[opponent].group
   return faces[name]={name,row,power,hero:kind.includes('英雄'),skill:kind.replace('英雄',''),
-    side,opponent,art:75+10*Math.floor(opponent/10)+side+5*(opponent%2)}
+    side,opponent,art:opponent<20?75+10*Math.floor(opponent/10)+side+5*(opponent%2):95+opponent-20}
 })
 const owned={}
 for(const d of [...classicDecks,...decks]) for(const name of d.cards)
@@ -1558,14 +1670,15 @@ function guide(c,g,mode,id){
 
 
 
-// Keep rewards out of the battle engine. Each challenge owns a stable preset ID.
+// A challenger ID owns the reward. Different opponents can use the same leader.
 function inventory(won){
   const counts={...owned}
   for(const c of prizes)if(!won.includes(c.opponent))counts[c.name]=0
   return counts
 }
 function newRecord(deck,opponent,slot,stamp=Date.now()){
-  return {version:2,stamp,slot,opponent,first:0,enemy:{index:opponent,cards:[...decks[opponent].cards]},
+  const rival=challengers[opponent]
+  return {version:2,stamp,slot,opponent,first:0,enemy:{index:rival.index,cards:[...rival.cards]},
     deck:{index:deck.index,cards:[...deck.cards]},events:[]}
 }
 function advance(state,e){
@@ -1589,11 +1702,11 @@ function advance(state,e){
 function replay(record,collection,limit=Infinity){
   if(!record||![1,2].includes(record.version)||!Number.isSafeInteger(record.stamp)||
     !Number.isInteger(record.slot)||!decks[record.slot]||
-    !Number.isInteger(record.opponent)||!decks[record.opponent]||
+    !Number.isInteger(record.opponent)||!challengers[record.opponent]||
     ![0,1].includes(record.first)||!Array.isArray(record.events)||record.events.length>300||
     !validDeck(record.deck,collection)||decks[record.slot].group!==decks[record.deck.index].group)return null
   const enemy=record.version===1?classicDecks[record.opponent]:record.enemy
-  if(!validDeck(enemy)||enemy.index!==record.opponent)return null
+  if(!validDeck(enemy)||enemy.index!==challengers[record.opponent].index)return null
   const state=createGame(record.deck,enemy,record.stamp)
   redrawBot(state,1)
   for(const e of record.events.slice(0,limit))if(!advance(state,e))return null
@@ -1609,7 +1722,7 @@ function readJournal(raw){
 }
 function finishRecord(journal,record,g){
   if(g.phase!=='over'||journal.recent.some(r=>r.stamp===record.stamp))return null
-  const index=g.p[1].index
+  const index=record.opponent
   const first=g.winner===0&&!g.forfeit&&!journal.won.includes(index)
   if(first)journal.won.push(index)
   journal.recent=[record,...journal.recent].slice(0,10)
@@ -2237,6 +2350,10 @@ const rowIcons=['cross','range','siege','flag']
 const btn=(key,label,cls='',val='',pre='')=>`<button type="button" class="${cls}" data-do="${key}" data-v="${val}" ${pre}>${label}</button>`
 const tool=(key,pic,title)=>btn(key,icon(pic),'tool','',`aria-label="${title}" title="${title}"`)
 function art(n,portrait=false){
+  if(n>=95){
+    const x=[0.8,26.4,51.1,75.4,100][n%5]
+    return `<span aria-hidden="true" class="pic challengers" style="background-position:${x}% ${Math.floor((n-95)/5)*20}%"></span>`
+  }
   const sheet=portrait?'banners':n>=85?'victors':['guild','wild','frost','rewards'][Math.floor(n/25)]
   const y=Math.floor((n>=85?n-85:n%25)/5)*(portrait||n>=75?100:25)
   return `<span aria-hidden="true" class="pic ${sheet}" style="background-position:${n%5*25}% ${y}%"></span>`
@@ -2252,7 +2369,8 @@ const custom=loadPref('lists',{})
 const journal=readJournal(loadPref('journal'))
 let collection=inventory(journal.won),record=null,award=null,reviewState=null
 let room=null,joining=false
-const opponentName=()=>room?'好友':'电脑'
+const rival=()=>challengers[record?.opponent]
+const opponentName=()=>room?'好友':rival()?.alias||'电脑'
 let preset=loadPref('favorite',0),foe=-1,g=null,selected=null,
   dialog='',actions=[],edit=null,deckTab='all',timer,noticeTimer,oldFocus
 if(!Number.isInteger(preset)||!decks[preset])preset=0
@@ -2356,7 +2474,7 @@ function toast(s){
 }
 const compact=()=>matchMedia('(max-width:950px), (max-height:540px), (pointer:coarse)').matches
 const canShare=/^https?:$/.test(location.protocol)&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname)
-const gameVersion='?v=4'
+const gameVersion='?v=5'
 async function shareGame(){
   const url=location.origin+location.pathname+gameVersion
   if(navigator.share){
@@ -2589,8 +2707,8 @@ function lobby(){
         <div class="tabs deck-tabs">${deckButtons(preset,'preset')}</div></div>
         <div class="launches"><div class="launch">${btn('start',icon('cross',21)+'单人挑战','gold start')}</div>
         ${btn('create-room',icon('friends',21)+'好友对战','friend-launch','','aria-label="好友对战 · 创建房间"')}</div>
-        <div class="pick"><div class="eyeline">电脑对手 ${btn('collection','首胜 '+journal.won.length+' / '+prizes.length,'text-btn')}</div>
-        ${btn('opponents',`<span>${foe<0?'随机阵营':factions[decks[foe].group].name+' · '+decks[foe].name}</span>`+icon('down',16),'picker')}</div>
+        <div class="pick"><div class="eyeline">挑战牌手 ${btn('collection','首胜 '+journal.won.length+' / '+prizes.length,'text-btn')}</div>
+        ${btn('opponents',`<span>${foe<0?'随机对手 · 共 '+challengers.length+' 位':challengers[foe].alias+' · '+challengers[foe].name}</span>`+icon('down',16),'picker')}</div>
       </div>
       <div class="footline" data-leader="${d.index}">${icon('crown',17)}${d.leader}<em>◆</em>${d.ability}</div>
     </section>`
@@ -2619,7 +2737,7 @@ function swapScreen(){
   const p=g.p[0],d=decks[p.index],o=g.p[1],chooseFirst=record.first,wait=room?.duel.waiting
   return header(pauseButton()+btn('exit',icon('close',17)+'<span>退出</span>','quiet','','aria-label="退出换牌"'))+`<section class="swap">
     ${heading('起手换牌')}
-    <div class="versus"><strong>${factions[p.group].name}</strong>　${room?d.name:d.leader}　 <em>VS</em>　 <strong>${factions[o.group].name}</strong>　${room?decks[o.index].name:decks[o.index].leader}</div>
+    <div class="versus"><strong>${factions[p.group].name}</strong>　${room?d.name:d.leader}　 <em>VS</em>　 <strong>${factions[o.group].name}</strong>　${room?decks[o.index].name:rival().alias+' · '+rival().name}</div>
     <div class="starting">${p.hand.map(c=>card(c,'swap',c.id,c.id===selected?'fresh':'')).join('')}</div>
     <div class="swapnote" id="tip">${wait?'已确定手牌，正在等好友换牌。':(p.swaps===0?(compact()?'点牌看技能，确认后换牌。':'悬停看技能，点击换牌。'):p.swaps===2?'换牌完成。':'还可以换 1 张。')+' '+(room||!custom[preset]?d.tip:'')}</div>
     <div class="match-controls">${g.chooser===0?`<label>首局先手</label><div class="tabs">${btn('first','我方',chooseFirst===0?'on':'',0)}${btn('first','对手',chooseFirst===1?'on':'',1)}</div>`:`<div>${room&&g.chooser===1?'好友决定先手':party(g.starter)+'先手'}</div>`}
@@ -2737,7 +2855,7 @@ function enterRecord(r){
   ding('open');refresh()
 }
 function beginMatch(d,o){
-  enterRecord(newRecord(d,o.index,preset))
+  enterRecord(newRecord(d,o.id,preset))
   checkpoint()
 }
 function goHome(){
@@ -2771,8 +2889,9 @@ function result(){
   const next=end?'再来一场':'下一局'
   const onlineButtons=room?btn(end?'leave':'exit-room','离开房间','ghostbtn')+
     btn(end?'rematch':'next',wait?'等待好友':next,'gold','',wait||room.relay.left?'disabled':''):''
+  const another=!room&&end&&challengers.some(nextRival)?btn('next-rival','随机未胜','ghostbtn'):''
   popup('result',title,table+`<p>${summary}</p>${bonus}${net}<details><summary>查看战报</summary>${logList()}</details>`,
-    room?onlineButtons:end?btn('home','更换阵营','ghostbtn')+btn('again','再来一场','gold'):btn('next','下一局','gold'),false,true)
+    room?onlineButtons:end?btn('home','更换阵营','ghostbtn')+another+btn('again','再来一场','gold'):btn('next','下一局','gold'),false,true)
 }
 function logList(){
   return `<ol class="records">${g.log.map(l=>`<li><em>第 ${l.round} 局</em>${l.msg}</li>`).join('')}</ol>`
@@ -2811,7 +2930,7 @@ function showRules(){
     ['集合怎么用','起手同名牌通常只留一张。手里一张石背狼，牌库里两张，打一张就有三张上场。若三张都在手里，会一起打出，消耗三张手牌。'],
     ['天气怎么用','霜冻压近战，浓雾压远程，暴雨压攻城。天气对双方生效，晴天全部清除。鼠标悬停在手里的天气牌上，可以比较出牌前后双方总分。'],
     ['好友对战','点「好友对战」创建双人房。将邀请链接发给好友，两边选好预组后点「准备对战」。双方都确认换牌后开打。每局结束各点一次「下一局」。保持原页面在线，短暂断线会自动重连。好友房不消耗或授予单人首胜奖励。'],
-    ['进度与收藏','单人挑战自动保存。点「暂存离开」可回到大厅，点「继续对局」恢复。首次赢下某套电脑流派的整场对战，获得一张同阵营奖励牌。已完成的最近十场可在大厅逐手复盘。']
+    ['进度与收藏','大厅点「随机对手」可按阵营或首胜进度挑选牌手。首次击败每位牌手可得一张同阵营奖励牌。单人挑战自动保存，点「暂存离开」可回到大厅，点「继续对局」恢复。最近十场可在大厅逐手复盘。']
   ]
   popup('rules','对局规则',`<div class="rules">${tips.map(([a,b])=>`<h3>${a}</h3><p>${b}</p>`).join('')}
     <h3>阵营能力</h3>${factions.map(f=>`<p><b>${f.name}</b>　${f.perk}</p>`).join('')}
@@ -2836,28 +2955,77 @@ function editor(){
   $('.catalog').scrollTop=scroll
 }
 
+let rivalGroup=-1,unbeatenOnly=false,rosterScroll=0
+const inGroup=d=>rivalGroup===-1||d.group===rivalGroup
+const unbeaten=d=>!journal.won.includes(d.id)
+const nextRival=d=>d.id!==record.opponent&&unbeaten(d)
+const randomRival=list=>list[Math.floor(Math.random()*list.length)]
+function showOpponents(scroll=0){
+  const group=challengers.filter(inGroup),left=group.filter(unbeaten)
+  const visible=unbeatenOnly?left:group
+  const filters=['全部',...factions.map(f=>f.name)].map((label,i)=>
+    btn('rival-group',label,rivalGroup===i-1?'on':'',i-1,`aria-pressed="${rivalGroup===i-1}"`)).join('')
+  const tiles=visible.map(d=>{
+    const f=factions[d.group],prize=prizes[d.id],won=!unbeaten(d)
+    return `<div class="rival ${foe===d.id?'chosen-rival':''}" style="--ink:${f.color}">
+      ${btn('foe',`<span class="thumb">${art(prize.art)}</span>
+        <span class="rival-info"><strong>${d.alias}</strong> <small>${f.name}</small>
+          <span>${d.name} · ${d.leader}</span>
+          <span class="rival-reward ${won?'won':''}">${won?icon('check',13)+' 已获得':'首胜得'} ${prize.name}</span>
+        </span>`,'pick-rival',d.id,`aria-pressed="${foe===d.id}" data-leader="${d.index}"`)}
+      ${btn('rival-cards',icon('cards',18)+'<span>牌组</span>','rival-list',d.id,`aria-label="查看${d.alias}的牌组"`)}
+    </div>`
+  }).join('')
+  popup('foes',`挑战牌手 · ${challengers.length} 位`,
+    `<div class="rival-tools">
+       <div class="rival-groups">${filters}</div>
+       <div class="rival-progress"><span>首胜 <b>${group.length-left.length} / ${group.length}</b></span>
+         ${btn('unbeaten',(unbeatenOnly?icon('check',15):'')+'只看未胜',unbeatenOnly?'on':'','',`aria-pressed="${unbeatenOnly}"`)}
+         ${btn('pick-unbeaten','随机未胜','', '',left.length?'':'disabled')}
+         ${btn('foe','随机对手',foe<0?'on':'',-1)}
+       </div>
+    </div><div class="rival-grid">${tiles||'<p class="empty">全部拿下！切换阵营或取消「只看未胜」再战。</p>'}</div>`,'',true)
+  mod.querySelector('.content').scrollTop=scroll
+}
+function showRivalCards(id){
+  rosterScroll=mod.querySelector('.content').scrollTop
+  const d=challengers[id],c=prizes[id]
+  const units=d.cards.filter(n=>!faces[n].spell).length
+  const label=k=>k.spell?'特殊':rows[k.row]+' '+k.power+(k.row===3?'':' · '+skill(k))
+  const list=[...new Set(d.cards)].map(n=>{
+    const k=faces[n]
+    return `<div data-name="${n}"><b>${n}</b><small>${label(k)}</small><strong>×${d.cards.filter(x=>x===n).length}</strong></div>`
+  }).join('')
+  popup('rival-cards',d.alias+' · '+d.name,
+    `<div class="rival-preview"><span class="thumb">${art(c.art)}</span>
+      <div>${factions[d.group].name} · ${d.leader}<br>${d.ability}
+      <small>${units} 张单位 · ${d.cards.length-units} 张特殊牌</small></div></div>
+    <div class="rival-deck">${list}</div>
+    <p data-name="${c.name}">首胜奖励 · ${c.name}　${label(c)}</p>`,
+    btn('back-roster','返回列表','ghostbtn')+btn('foe','选择对手','gold',id),true)
+}
 function showCollection(){
   const unlocked=journal.won.length
   const tiles=prizes.map((c,i)=>{
-    const d=decks[i],won=journal.won.includes(i)
+    const d=challengers[i],won=journal.won.includes(i)
     return `<div class="trophy ${won?'claimed':''}" style="--ink:${factions[d.group].color}">
       <div class="prize-side">${icon(factions[d.group].sigil,17)} ${factions[d.group].name}</div>
       ${card(c,'prize',i)}
-      <strong>${d.name}</strong>
+      <strong>${d.alias}</strong>
       ${btn('prize',won?icon('check',14)+'去组牌':'挑战牌手','prize-action',i)}
     </div>`
   }).join('')
   popup('collection',`首胜收藏 · ${unlocked} / ${prizes.length}`,
-    `<p class="legend">每个流派首次获胜可得一张牌。奖励牌可加入本阵营任一自定牌组。</p>
+    `<p class="legend">首次击败每位牌手可得一张牌。奖励牌可加入本阵营的单人自定牌组。</p>
     <div class="prize-grid">${tiles}</div>`,'',true)
 }
 function showRecent(){
   const matches=journal.recent.map((r,i)=>{
-    const state=replay(r,collection),d=decks[r.opponent],mine=decks[r.deck.index]
+    const state=replay(r,collection),d=challengers[r.opponent],mine=decks[r.deck.index]
     const title=state.forfeit?'认输':['平局','胜利','落败'][state.winner+1]
     const result=state.history.map(h=>h.totals.join('∶')).join('　')
-    return btn('review',`<span class="thumb">${art(d.portrait,true)}</span>
-      <span><b>${factions[mine.group].name} 对 ${factions[d.group].name}</b>
+    return btn('review',`<span class="thumb">${art(prizes[d.id].art)}</span>
+      <span><b>${factions[mine.group].name} 对 ${d.alias} · ${factions[d.group].name}</b>
       <small>${decks[r.slot].name} · ${d.name}　${result}</small></span>
       <span class="outcome ${state.winner===0?'winning':''}">${title} ${icon('right',13)}</span>`,'report',i)
   })
@@ -3020,8 +3188,19 @@ function route(k,v,el){
       if(edit.index===preset&&[...edit.cards].sort().join() === [...decks[preset].cards].sort().join())delete custom[preset]
       else custom[preset]=edit
       dismiss();redraw();toast(savePref('lists',custom)?'牌组已保存':'浏览器未能保存，牌组仅在本次打开时可用');break
-    case 'opponents':
-      popup('foes','选择电脑对手',`<div class="foes">${btn('foe','随机阵营',foe===-1?'on':'',-1)}${decks.map((d,i)=>btn('foe',`<span class="thumb">${art(d.portrait,true)}</span><span>${factions[d.group].name} · ${d.name}<small>${d.leader} · ${journal.won.includes(i)?'已获首胜':'首胜得'+prizes[i].name}</small></span>`,foe===i?'on':'',i,'data-leader="'+i+'"')).join('')}</div>`);break
+    case 'opponents':showOpponents();break
+    case 'rival-group':rivalGroup=id;showOpponents();break
+    case 'unbeaten':unbeatenOnly=!unbeatenOnly;showOpponents();break
+    case 'rival-cards':showRivalCards(id);break
+    case 'back-roster':showOpponents(rosterScroll);break
+    case 'pick-unbeaten':{
+      const left=challengers.filter(d=>inGroup(d)&&unbeaten(d))
+      if(left.length){
+        foe=randomRival(left).id
+        dismiss();redraw()
+      }
+      break
+    }
     case 'foe':foe=id;dismiss();redraw();break
     case 'collection':showCollection();break
     case 'recent':showRecent();break
@@ -3029,9 +3208,9 @@ function route(k,v,el){
     case 'rewind':showReview(...v.split(',').map(Number));break
     case 'prize':
       if(!journal.won.includes(id)){
-        foe=id;dismiss();redraw();toast('已选择「'+decks[id].name+'」，点击单人挑战')
+        foe=id;dismiss();redraw();toast('已选择「'+challengers[id].alias+'」，点击单人挑战')
       }else{
-        if(decks[preset].group!==decks[id].group)preset=id
+        if(decks[preset].group!==challengers[id].group)preset=challengers[id].index
         savePref('favorite',preset);dismiss();redraw()
         edit={index:current().index,cards:[...current().cards]};deckTab='prizes';editor()
       }
@@ -3046,8 +3225,8 @@ function route(k,v,el){
       }
       // fall through
     case 'new':{
-      const opps=decks.filter(d=>d.group!==current().group)
-      beginMatch(current(),foe<0?opps[Math.floor(Math.random()*opps.length)]:decks[foe])
+      const opps=challengers.filter(d=>d.group!==current().group)
+      beginMatch(current(),foe<0?randomRival(opps):challengers[foe])
       break
     }
     case 'swap':
@@ -3078,7 +3257,15 @@ function route(k,v,el){
     case 'home':
       if(g.phase==='swap'){journal.saved=null;savePref('journal',journal)}
       goHome();break
-    case 'again':beginMatch(record.deck,decks[g.p[1].index]);break
+    case 'again':beginMatch(record.deck,rival());break
+    case 'next-rival':{
+      const next=randomRival(challengers.filter(nextRival))
+      if(next){
+        foe=next.id
+        beginMatch(record.deck,next)
+      }
+      break
+    }
     case 'next':step({kind:'next'});ding('open');refresh();break
     case 'history':popup('history','本场战报',logList());$('.content').scrollTop=$('.content').scrollHeight;break
     case 'mydeck':listCards(p.pile.slice().sort((a,b)=>a.art-b.art),'剩余牌库 · 按牌种排列');break
