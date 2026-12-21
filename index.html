@@ -208,6 +208,30 @@ h2{font-size:clamp(21px,3vh,32px);color:var(--pale);letter-spacing:.08em;margin:
 .content{min-height:0;overflow:auto;overscroll-behavior:contain}
 .popup footer{justify-content:center;gap:16px;margin-top:18px}
 .popup p{font-size:14px}
+.popup[aria-label="声音设置"]{width:min(428px,94vw);padding:22px 24px 18px}
+.popup[aria-label="声音设置"]>.tool{width:40px;height:40px;right:13px;top:13px}
+.popup[aria-label="声音设置"] h2{font-size:23px;margin-bottom:15px}
+.sound-panel{padding:0 5px 4px;text-align:left}
+.volume-channel{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:1px;border-top:1px solid var(--line);padding:12px 0 9px}
+.volume-channel label{grid-column:1/3;color:var(--pale);letter-spacing:.06em;font-size:16px}
+.volume-channel output{font-variant-numeric:tabular-nums;color:var(--gold);font-size:16px}
+.channel-switch{width:44px;height:44px;position:relative;color:var(--gold)}
+.channel-switch:before{position:absolute;inset:4px;content:"";border-radius:50%;background:#e9c47e0a;border:1px solid var(--line)}
+.channel-switch:focus-visible{outline-offset:-2px;border-radius:50%}
+.volume-channel input{grid-column:2/4;appearance:none;-webkit-appearance:none;margin:0;width:100%;min-width:0;height:44px;cursor:pointer;background:none;touch-action:none;--bar-color:linear-gradient(to right,#c58e45,var(--gold) var(--level),#47525a var(--level))}
+.volume-channel input:focus-visible{outline:1px solid var(--gold);outline-offset:1px}
+.volume-channel input::-webkit-slider-runnable-track{height:6px;background:var(--bar-color);border-radius:4px}
+.volume-channel input::-moz-range-track{height:6px;background:var(--bar-color);border-radius:4px}
+.volume-channel input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;border:2px solid #ffdf9c;background:linear-gradient(#ffe6a8,#c08437);box-shadow:0 1px 5px #000b,inset 0 0 0 2px #885929}
+.volume-channel input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;border:2px solid #ffdf9c;background:linear-gradient(#ffe6a8,#c08437);box-shadow:0 1px 5px #000b,inset 0 0 0 2px #885929}
+.song-strip{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:16px 0 0}
+.song-strip>svg{color:var(--gold)}
+.song-strip>div{min-width:0;flex:1}
+.song-strip strong,.song-strip small{display:block;line-height:1.4;overflow-wrap:anywhere}
+.song-strip strong{font-size:15px;color:var(--pale);font-weight:500}
+.song-strip small{margin-top:4px;font-size:12px;color:var(--sub)}
+.song-strip .gold{min-height:44px;gap:4px;padding:6px 14px;font-size:14px}
+.song-strip .gold:disabled{color:#dfcfad;background:#10191f;box-shadow:none;border-color:var(--line);opacity:.65}
 .hint,.counts{font-size:13px;margin-top:4px}
 .rules,.records{text-align:left;padding:0 10px}
 .rules h3{font-size:18px;margin:13px 0 7px;color:var(--gold)}
@@ -428,6 +452,22 @@ button{touch-action:manipulation}
  .home .tabs button{white-space:normal;line-height:1.25}
  .home .tabs{align-items:stretch}
  .hlabel{display:none}
+}
+@media(max-width:500px){
+ .popup[aria-label="声音设置"]{padding:18px 14px 16px}
+ .popup[aria-label="声音设置"]>.tool{width:44px;height:44px;right:10px;top:9px}
+ .song-strip{gap:9px}
+ .song-strip .gold{min-height:46px;padding:5px 10px}
+ .song-strip strong{font-size:14px}
+}
+@media(max-width:375px){.song-strip>svg{display:none}}
+@media(max-height:400px){
+ .popup[aria-label="声音设置"]{padding:10px 18px 12px}
+ .popup[aria-label="声音设置"]>.tool{right:10px;top:5px}
+ .popup[aria-label="声音设置"] h2{font-size:19px;margin-bottom:9px}
+ .volume-channel{padding:3px 0;row-gap:0}
+ .volume-channel label,.volume-channel output{font-size:14px}
+ .song-strip{padding-top:8px}
 }
 /* A portrait phone keeps the full width of the display for the six combat rows. */
 @media(max-width:730px) and (orientation:portrait){
@@ -2004,17 +2044,77 @@ class Relay {
 // the other seat still has to confirm. It never requests a track in the lobby.
 const silentSample='data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='
 
+// At 80% the mix matches the original recordings and synthesized effects.
+const mixGain=percent=>(percent/80)**2
+const validVolume=value=>Number.isInteger(value)&&value>=0&&value<=100
+
+class SoundMixer {
+  constructor(player,saved,Context){
+    this.player=player
+    this.Context=Context
+    this.levels={}
+    this.last={}
+    for(const channel of ['music','effects']){
+      const level=saved?.[channel]
+      // The old preference was one boolean for both channels.
+      this.levels[channel]=validVolume(level)?level:saved===false?0:80
+      const previous=saved?.last?.[channel]
+      this.last[channel]=this.levels[channel]||(validVolume(previous)&&previous)||80
+    }
+  }
+  settings(){
+    return {...this.levels,last:{...this.last}}
+  }
+  unlock(){
+    if(!this.ctx&&this.Context){
+      try{
+        const ctx=this.ctx=new this.Context()
+        for(const channel of ['effects','music']){
+          const bus=this[channel]=ctx.createGain()
+          bus.gain.value=mixGain(this.levels[channel])
+          bus.connect(ctx.destination)
+        }
+        // A separate gain works even when a phone ignores changes to element.volume.
+        this.source=ctx.createMediaElementSource(this.player)
+        this.source.connect(this.music)
+      }catch{
+        this.Context=null
+      }
+    }
+    if(!this.source)this.nativeVolume()
+    if(this.ctx&&['suspended','interrupted'].includes(this.ctx.state)){
+      this.ctx.resume().catch(()=>{})
+    }
+  }
+  nativeVolume(){
+    try{this.player.volume=this.levels.music/100}catch{}
+  }
+  set(channel,level){
+    if(!Object.hasOwn(this.levels,channel)||!validVolume(level))return
+    this.levels[channel]=level
+    if(level)this.last[channel]=level
+    if(this[channel]){
+      this[channel].gain.setTargetAtTime(mixGain(level),this.ctx.currentTime,.012)
+    }
+    if(channel==='music'&&!this.source&&!this.Context)this.nativeVolume()
+  }
+  toggle(channel){
+    this.set(channel,this.levels[channel]?0:this.last[channel])
+  }
+}
+
 class BattleMusic {
   constructor(tracks,player,onChange=()=>{}){
     this.tracks=tracks
     this.player=player
+    this.onChange=onChange
     this.remaining=[]
     this.failed=new Set()
     this.active=false
     this.current=null
     this.previous=null
     player.preload='none'
-    player.onplaying=player.onpause=onChange
+    player.onplaying=player.onpause=player.onwaiting=onChange
     player.onended=()=>{
       if(this.active&&this.current&&player.ended)this.next()
     }
@@ -2032,12 +2132,19 @@ class BattleMusic {
     this.player.src=silentSample
     this.player.play().catch(()=>{})
   }
+  skip(){
+    if(!this.active)return
+    if(!this.current)this.failed.clear()
+    this.next()
+  }
   next(){
+    if(!this.active)return
     if(!this.remaining.length){
       this.remaining=this.tracks.filter(track=>!this.failed.has(track))
     }
     if(!this.remaining.length){
       this.current=null
+      this.onChange()
       return
     }
     const choices=this.remaining.length>1?this.remaining.filter(t=>t!==this.previous):this.remaining
@@ -2046,6 +2153,7 @@ class BattleMusic {
     this.current=this.previous=track
     this.player.src=track.src
     this.play()
+    this.onChange()
   }
   play(){
     // Mobile browsers may require one more user gesture after restoring a tab.
@@ -2104,6 +2212,8 @@ const icoPaths={
   book:'M12 6C9 4 6 3 2 4v15c3-1 6-1 10 1 4-2 7-2 10-1V4c-5-1-8 1-10 2v14',
   speaker:'M3 10v5h4l5 4V5L7 10zM16 8q4 4 0 8m3-11q7 7 0 14',
   mute:'M3 10v5h4l5 4V5L7 10zM16 9l6 6m0-6-6 6',
+  skip:'M5 5l10 7-10 7zM19 5v14',
+  note:'M9 17V6l11-3v11M9 17c0 4-7 5-7 1s7-5 7-1zm11-3c0 4-7 5-7 1s7-5 7-1zM9 10l11-3',
   full:'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',
   down:'M5 9l7 7 7-7',right:'M9 5l7 7-7 7',left:'M15 5l-7 7 7 7',
   cross:'M3 3l4 1 14 17M21 3l-4 1L3 21M3 3l1 4 16 14M21 3l-1 4L4 21M2 15l7 7m6 0 7-7',
@@ -2143,8 +2253,8 @@ const journal=readJournal(loadPref('journal'))
 let collection=inventory(journal.won),record=null,award=null,reviewState=null
 let room=null,joining=false
 const opponentName=()=>room?'好友':'电脑'
-let preset=loadPref('favorite',0),foe=-1,sound=loadPref('sound',true),g=null,selected=null,
-  dialog='',actions=[],edit=null,deckTab='all',timer,noticeTimer,ctx,oldFocus
+let preset=loadPref('favorite',0),foe=-1,g=null,selected=null,
+  dialog='',actions=[],edit=null,deckTab='all',timer,noticeTimer,oldFocus
 if(!Number.isInteger(preset)||!decks[preset])preset=0
 const current=()=>{
   const saved=custom[preset],base=decks[preset]
@@ -2152,22 +2262,81 @@ const current=()=>{
   return {...decks[saved.index],cards:saved.cards}
 }
 const lookup=id=>g?.p.flatMap(p=>[...p.hand,...p.field.flat(),...p.grave,...p.pile]).find(c=>c.id===id)
-const music=new BattleMusic(musicTracks,new Audio(),soundTitle)
-function soundTitle(){
+const music=new BattleMusic(musicTracks,new Audio(),showTrack)
+const mixer=new SoundMixer(music.player,loadPref('volumes',loadPref('sound',true)),window.AudioContext||window.webkitAudioContext)
+const volumeLabels={music:'背景音乐',effects:'游戏音效'}
+const speakerIcon=()=>mixer.levels.music||mixer.levels.effects?'speaker':'mute'
+function showTrack(){
   const toggle=$('[data-do="sound"]')
-  if(!toggle)return
   const song=music.title
-  toggle.title=toggle.getAttribute('aria-label')+(song?' · '+song+' — Marcin Przybyłowicz':'')
+  if(toggle)toggle.title='声音设置'+(song?' · '+song+' — Marcin Przybyłowicz':'')
+  if(dialog!=='sound')return
+  const playing=g?.phase==='play'||g?.phase==='round'
+  const current=music.current?.title
+  const title=!playing?'进入对战后播放':current||(!mixer.levels.music?'背景音乐已静音':'暂时无法播放')
+  const detail=!playing?musicTracks.length+' 首曲目随机轮播':
+    !mixer.levels.music?'调高音乐音量即可播放':song?'Marcin Przybyłowicz':
+    current?'正在加载…':'请检查网络，或切换下一首'
+  if($('#track-title').textContent!==title)$('#track-title').textContent=title
+  if($('#track-detail').textContent!==detail)$('#track-detail').textContent=detail
+  $('[data-do="skip-song"]').disabled=!playing||!music.active
 }
+function soundPanel(){
+  const sliders=Object.entries(volumeLabels).map(([channel,label])=>{
+    const level=mixer.levels[channel]
+    return `<div class="volume-channel" data-channel="${channel}">
+      <label for="vol-${channel}">${label}</label><output for="vol-${channel}">${level}%</output>
+      ${btn('toggle-channel',icon(level?'speaker':'mute'),'channel-switch',channel,'aria-label="'+(level?'静音':'开启')+label+'"')}
+      <input type="range" id="vol-${channel}" min="0" max="100" step="1" value="${level}" aria-valuetext="${level}%" style="--level:${level}%">
+    </div>`
+  }).join('')
+  popup('sound','声音设置',`<div class="sound-panel">${sliders}
+    <div class="song-strip">${icon('note',23)}<div aria-live="polite" aria-atomic="true">
+      <strong id="track-title"></strong><small id="track-detail"></small></div>
+      ${btn('skip-song',icon('skip',17)+'下一首','gold')}</div>
+  </div>`)
+  showTrack()
+}
+function updateVolume(channel){
+  const row=mod.querySelector('[data-channel="'+channel+'"]')
+  const input=row.querySelector('input'),switcher=row.querySelector('button')
+  const level=mixer.levels[channel]
+  input.value=level
+  input.setAttribute('aria-valuetext',level+'%')
+  input.style.setProperty('--level',level+'%')
+  row.querySelector('output').value=level+'%'
+  const label=(level?'静音':'开启')+volumeLabels[channel]
+  if(switcher.getAttribute('aria-label')!==label){
+    switcher.innerHTML=icon(level?'speaker':'mute')
+    switcher.setAttribute('aria-label',label)
+    $('[data-do="sound"]').innerHTML=icon(speakerIcon())
+  }
+  if(channel==='music')syncMusic()
+}
+mod.addEventListener('input',e=>{
+  if(dialog!=='sound'||e.target.type!=='range')return
+  const channel=e.target.closest('[data-channel]').dataset.channel
+  mixer.set(channel,e.target.valueAsNumber)
+  updateVolume(channel)
+})
+mod.addEventListener('change',e=>{
+  if(dialog!=='sound'||e.target.type!=='range')return
+  savePref('volumes',mixer.settings())
+  if(e.target.id==='vol-effects')ding('pick')
+})
 function syncMusic(){
-  music.sync(room?.relay.left?null:g?.phase,sound&&!document.hidden)
-  soundTitle()
+  const phase=room?.relay.left?null:g?.phase
+  const audible=mixer.levels.music>0&&!document.hidden
+  if(audible&&(phase==='play'||phase==='round'))mixer.unlock()
+  music.sync(phase,audible)
+  showTrack()
 }
 function ding(type){
-  if(!sound||!window.AudioContext)return
+  if(!mixer.levels.effects)return
   try{
-    ctx??=new AudioContext()
-    if(ctx.state==='suspended')ctx.resume()
+    mixer.unlock()
+    const ctx=mixer.ctx
+    if(!ctx||!mixer.effects)return
     const notes={pick:[352,528],move:[174,260],ai:[131,196],win:[293,369,440,587],lose:[262,196,146],open:[220,330,440]}[type]||[330]
     notes.forEach((hz,j)=>{
       const t=ctx.currentTime+j*(type==='pick'?.04:.095)
@@ -2176,7 +2345,7 @@ function ding(type){
       gain.gain.setValueAtTime(.0001,t)
       gain.gain.exponentialRampToValueAtTime(.043,t+.012)
       gain.gain.exponentialRampToValueAtTime(.0001,t+.44)
-      o.connect(gain).connect(ctx.destination);o.start(t);o.stop(t+.46)
+      o.connect(gain).connect(mixer.effects);o.start(t);o.stop(t+.46)
     })
   }catch{}
 }
@@ -2187,7 +2356,7 @@ function toast(s){
 }
 const compact=()=>matchMedia('(max-width:950px), (max-height:540px), (pointer:coarse)').matches
 const canShare=/^https?:$/.test(location.protocol)&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname)
-const gameVersion='?v=3'
+const gameVersion='?v=4'
 async function shareGame(){
   const url=location.origin+location.pathname+gameVersion
   if(navigator.share){
@@ -2215,7 +2384,7 @@ function handHint(c){
 
 function header(right=''){
   return `<header><div class="brand"><svg width="44" height="51" viewBox="0 0 44 51" fill="none" stroke="currentColor"><path d="M2 5h40l-4 29-16 14L6 34zM6 8h32l-3 24-13 11L9 32zM22 1v42M9 16l13 7 13-7M11 23l11 6 11-6M13 30l9 5 9-5" stroke-width="1.5"/><path d="M22 0l5 11-5 10-5-10z" fill="currentColor"/></svg><div>暮境战旗<small>DUSK BANNERS</small></div></div>
-    <nav>${right}${btn('rules',icon('book',18)+'<span>对局规则</span>','quiet','','aria-label="对局规则"')}${tool('sound',sound?'speaker':'mute',sound?'关闭声音':'开启声音')}${document.fullscreenEnabled?tool('full','full','切换全屏'):''}</nav></header>`
+    <nav>${right}${btn('rules',icon('book',18)+'<span>对局规则</span>','quiet','','aria-label="对局规则"')}${tool('sound',speakerIcon(),'声音设置')}${document.fullscreenEnabled?tool('full','full','切换全屏'):''}</nav></header>`
 }
 const heading=(text)=>`<h1><i></i>${text}<i></i></h1>`
 function deckButtons(index,action){
@@ -2296,7 +2465,7 @@ async function remoteUpdate(r,msg){
   if(!g){
     if(oldGame)dismiss()
     redraw()
-  }else if(dialog==='reveal'&&g.phase==='play'&&!g.pending.length){
+  }else if((dialog==='reveal'||(dialog==='sound'&&!g.reveal))&&g.phase==='play'&&!g.pending.length){
     redraw()
   }else if(oldGame?.phase==='swap'&&g.phase==='swap'){
     // An opponent redrawing must not dismiss our mobile card preview.
@@ -2823,8 +2992,13 @@ function route(k,v,el){
       break
     case 'share':shareGame();break
     case 'close':dismiss();break
-    case 'sound':
-      sound=!sound;savePref('sound',sound);ding('pick');redraw();break
+    case 'sound':mixer.unlock();soundPanel();break
+    case 'toggle-channel':
+      mixer.toggle(v);updateVolume(v);savePref('volumes',mixer.settings())
+      if(v==='effects')ding('pick')
+      break
+    case 'skip-song':
+      mixer.unlock();music.skip();break
     case 'full':
       if(document.fullscreenElement)document.exitFullscreen()
       else document.documentElement.requestFullscreen().catch(()=>toast('当前浏览器不支持全屏'))
@@ -2892,7 +3066,9 @@ function route(k,v,el){
     case 'first':record.first=id;if(room)saveRoom();else checkpoint();redraw();break
     case 'begin':
       step({kind:'begin',first:record.first});ding('open');refresh()
-      if(sound&&room?.duel.waiting&&g.phase==='swap')music.prepare()
+      if(mixer.levels.music&&room?.duel.waiting&&g.phase==='swap'){
+        mixer.unlock();music.prepare()
+      }
       break
     case 'exit':
       if(room&&g.phase==='swap'){route('exit-room');break}
@@ -2983,7 +3159,9 @@ document.addEventListener('click',e=>{
   if(performance.now()<skipClickUntil&&e.detail!==0){e.preventDefault();return}
   hideHelp()
   const el=e.target.closest('[data-do]')
-  if(!['sound','pause','leave','concede'].includes(el?.dataset.do))music.retry()
+  if(music.active&&!['skip-song','pause','leave','concede'].includes(el?.dataset.do)){
+    mixer.unlock();music.retry()
+  }
   if(el&&!el.disabled&&(!dialog||mod.contains(el)))route(el.dataset.do,el.dataset.v,el)
   else if(e.target.classList.contains('shade')&&!locked())dismiss()
 })
@@ -3011,7 +3189,7 @@ document.addEventListener('keydown',e=>{
     else if(!dialog&&selected){selected=null;redraw()}
   }
   if(dialog&&e.key==='Tab'){
-    const opts=[...mod.querySelectorAll('button:not(:disabled),summary')]
+    const opts=[...mod.querySelectorAll('button:not(:disabled),input:not(:disabled),summary')]
     if(e.shiftKey&&e.target===opts[0]){e.preventDefault();opts.at(-1).focus()}
     else if(!e.shiftKey&&e.target===opts.at(-1)){e.preventDefault();opts[0].focus()}
   }
