@@ -781,6 +781,11 @@ button{touch-action:manipulation}
 <main id="root"></main><div id="modal"></div><div id="toast" role="status"></div>
 <div id="card-tip" role="tooltip" hidden></div>
 <script>'use strict';(()=>{
+const musicTracks=[{"title":"Another Round For Everyone","src":"./audio/another-round-for-everyone.mp3"},
+{"title":"Back On the Path","src":"./audio/back-on-the-path.mp3"},
+{"title":"Drink Up, There’s More!","src":"./audio/drink-up.mp3"},
+{"title":"The Nightingale","src":"./audio/the-nightingale.mp3"},
+{"title":"A Story You Won't Believe","src":"./audio/a-story-you-wont-believe.mp3"}]
 // 基础牌表取自第二稿。图集索引与物理卡牌的 id 分开。
 const factions = [
   { name:'铜钟城', perk:'赢下一局后，抽一张牌', color:'#3c78b0', sigil:'bell' },
@@ -1995,6 +2000,88 @@ class Relay {
   }
 }
 
+// A 10 ms silent PCM sample unlocks the same player on touch devices when
+// the other seat still has to confirm. It never requests a track in the lobby.
+const silentSample='data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='
+
+class BattleMusic {
+  constructor(tracks,player,onChange=()=>{}){
+    this.tracks=tracks
+    this.player=player
+    this.remaining=[]
+    this.failed=new Set()
+    this.active=false
+    this.current=null
+    this.previous=null
+    player.preload='none'
+    player.onplaying=player.onpause=onChange
+    player.onended=()=>{
+      if(this.active&&this.current&&player.ended)this.next()
+    }
+    player.onerror=()=>{
+      if(!this.active||!this.current||!player.error)return
+      this.failed.add(this.current)
+      this.next()
+    }
+  }
+  get title(){
+    return this.active&&!this.player.paused&&!this.player.ended&&this.player.readyState>=3?this.current?.title:''
+  }
+  prepare(){
+    if(this.current)return
+    this.player.src=silentSample
+    this.player.play().catch(()=>{})
+  }
+  next(){
+    if(!this.remaining.length){
+      this.remaining=this.tracks.filter(track=>!this.failed.has(track))
+    }
+    if(!this.remaining.length){
+      this.current=null
+      return
+    }
+    const choices=this.remaining.length>1?this.remaining.filter(t=>t!==this.previous):this.remaining
+    const track=choices[Math.floor(Math.random()*choices.length)]
+    this.remaining.splice(this.remaining.indexOf(track),1)
+    this.current=this.previous=track
+    this.player.src=track.src
+    this.play()
+  }
+  play(){
+    // Mobile browsers may require one more user gesture after restoring a tab.
+    // A media error is handled by onerror, while a blocked play stays on this song.
+    this.player.play().catch(()=>{})
+  }
+  retry(){
+    if(this.active&&this.current&&this.player.paused&&!this.player.error)this.play()
+  }
+  sync(phase,audible){
+    const inMatch=phase==='play'||phase==='round'
+    if(!inMatch){
+      this.active=false
+      if(this.player.hasAttribute('src')){
+        this.player.pause()
+        this.player.removeAttribute('src')
+        this.player.load()
+      }
+      this.current=null
+      this.failed.clear()
+      return
+    }
+    if(this.active===audible)return
+    this.active=audible
+    if(!audible){
+      this.player.pause()
+    }else if(this.current&&!this.player.ended&&!this.player.error){
+      this.play()
+    }else{
+      if(!this.current)this.failed.clear()
+      this.next()
+    }
+  }
+}
+
+
 
 
 
@@ -2065,6 +2152,17 @@ const current=()=>{
   return {...decks[saved.index],cards:saved.cards}
 }
 const lookup=id=>g?.p.flatMap(p=>[...p.hand,...p.field.flat(),...p.grave,...p.pile]).find(c=>c.id===id)
+const music=new BattleMusic(musicTracks,new Audio(),soundTitle)
+function soundTitle(){
+  const toggle=$('[data-do="sound"]')
+  if(!toggle)return
+  const song=music.title
+  toggle.title=toggle.getAttribute('aria-label')+(song?' · '+song+' — Marcin Przybyłowicz':'')
+}
+function syncMusic(){
+  music.sync(room?.relay.left?null:g?.phase,sound&&!document.hidden)
+  soundTitle()
+}
 function ding(type){
   if(!sound||!window.AudioContext)return
   try{
@@ -2089,8 +2187,9 @@ function toast(s){
 }
 const compact=()=>matchMedia('(max-width:950px), (max-height:540px), (pointer:coarse)').matches
 const canShare=/^https?:$/.test(location.protocol)&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+const gameVersion='?v=3'
 async function shareGame(){
-  const url=location.origin+location.pathname
+  const url=location.origin+location.pathname+gameVersion
   if(navigator.share){
     try{await navigator.share({title:'暮境战旗',url});return}
     catch(e){if(e.name==='AbortError')return}
@@ -2116,7 +2215,7 @@ function handHint(c){
 
 function header(right=''){
   return `<header><div class="brand"><svg width="44" height="51" viewBox="0 0 44 51" fill="none" stroke="currentColor"><path d="M2 5h40l-4 29-16 14L6 34zM6 8h32l-3 24-13 11L9 32zM22 1v42M9 16l13 7 13-7M11 23l11 6 11-6M13 30l9 5 9-5" stroke-width="1.5"/><path d="M22 0l5 11-5 10-5-10z" fill="currentColor"/></svg><div>暮境战旗<small>DUSK BANNERS</small></div></div>
-    <nav>${right}${btn('rules',icon('book',18)+'<span>对局规则</span>','quiet','','aria-label="对局规则"')}${tool('sound',sound?'speaker':'mute',sound?'关闭音效':'开启音效')}${document.fullscreenEnabled?tool('full','full','切换全屏'):''}</nav></header>`
+    <nav>${right}${btn('rules',icon('book',18)+'<span>对局规则</span>','quiet','','aria-label="对局规则"')}${tool('sound',sound?'speaker':'mute',sound?'关闭声音':'开启声音')}${document.fullscreenEnabled?tool('full','full','切换全屏'):''}</nav></header>`
 }
 const heading=(text)=>`<h1><i></i>${text}<i></i></h1>`
 function deckButtons(index,action){
@@ -2126,7 +2225,7 @@ function deckButtons(index,action){
   }).join('')
 }
 function roomURL(ticket){
-  return location.origin+location.pathname+'?v=2#join='+ticket
+  return location.origin+location.pathname+gameVersion+'#join='+ticket
 }
 function roomScreen(){
   const {duel,relay,pick,ticket}=room,d=decks[pick],f=factions[d.group]
@@ -2181,6 +2280,7 @@ function roomStatus(r){
   $('.net-dot')?.classList.toggle('away',!net.online)
   if(g&&changed&&!net.left)toast(net.status)
   if(g&&net.left&&g.phase!=='over'){
+    syncMusic()
     popup('gone','好友已离开','<p>房间已关闭。本场不计入单人挑战。</p>',btn('leave','返回大厅','gold'),false,true)
   }
   if(net.left&&dialog==='result'&&$('[data-do=rematch]'))$('[data-do=rematch]').disabled=true
@@ -2214,7 +2314,7 @@ async function joinRoom(ticket='',hosting=false){
   if(room||g||joining)return
   if(!window.isSecureContext||!crypto.subtle||!window.WebSocket||location.protocol==='file:'){
     popup('web','好友对战','<p>联机需要在安全的网页中打开。单机版仍可离线游玩。</p>',
-      '<a class="gold" href="https://lxb1723163634-boop.github.io/dusk-banners-play/">打开在线版</a>')
+      '<a class="gold" href="https://lxb1723163634-boop.github.io/dusk-banners-play/'+gameVersion+'">打开在线版</a>')
     return
   }
   if(!hosting&&!validInvite(ticket)){toast('邀请链接不完整，请重新复制');return}
@@ -2238,7 +2338,7 @@ async function joinRoom(ticket='',hosting=false){
     g=duel.game
     record={first:cached?.first||0}
     selected=null;award=null
-    history.replaceState(null,'',location.pathname+'?v=2'+(hosting?'#host=':'#join=')+ticket)
+    history.replaceState(null,'',location.pathname+gameVersion+(hosting?'#host=':'#join=')+ticket)
     saveRoom()
     if(g)refresh()
     else{dismiss();redraw()}
@@ -2258,7 +2358,7 @@ function leaveRoom(){
   room=null
   relay.transmit(true).catch(()=>{}).finally(()=>setTimeout(()=>relay.close(),250))
   try{sessionStorage.removeItem(storeKey)}catch{}
-  history.replaceState(null,'',location.pathname+'?v=2')
+  history.replaceState(null,'',location.pathname+gameVersion)
   goHome()
 }
 async function lockDeck(){
@@ -2296,7 +2396,9 @@ function checkInvite(){
 }
 window.addEventListener('hashchange',checkInvite)
 window.addEventListener('online',()=>room?.relay.tick())
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)room?.relay.tick()})
+document.addEventListener('visibilitychange',()=>{syncMusic();if(!document.hidden)room?.relay.tick()})
+window.addEventListener('pagehide',()=>music.sync(g?.phase,false))
+window.addEventListener('pageshow',syncMusic)
 
 function lobby(){
   const side=decks[preset].group,d=current()
@@ -2432,6 +2534,7 @@ function redraw(){
   const scroll=$('.hand')?.scrollLeft||0
   root.className=g?.phase==='swap'?'pre':g?'match':room?'friends':'home'
   root.innerHTML=!g?(room?roomScreen():lobby()):g.phase==='swap'?swapScreen():battle()
+  syncMusic()
   if(scroll&&$('.hand'))$('.hand').scrollLeft=scroll
   if(room&&!room.relay.online)$('.net-dot')?.classList.add('away')
   schedule()
@@ -2787,7 +2890,10 @@ function route(k,v,el){
       selected=p.hand.find(c=>!$('.starting [data-v="'+c.id+'"]'))?.id
       ding('move');redraw();break
     case 'first':record.first=id;if(room)saveRoom();else checkpoint();redraw();break
-    case 'begin':step({kind:'begin',first:record.first});ding('open');refresh();break
+    case 'begin':
+      step({kind:'begin',first:record.first});ding('open');refresh()
+      if(sound&&room?.duel.waiting&&g.phase==='swap')music.prepare()
+      break
     case 'exit':
       if(room&&g.phase==='swap'){route('exit-room');break}
       popup('exit',g.phase==='swap'?'退出换牌？':'确定认输？',`<p>${g.phase==='swap'?'将放弃当前起手牌并删除本场进度。':'本场对战将结束。'}</p>`,
@@ -2877,6 +2983,7 @@ document.addEventListener('click',e=>{
   if(performance.now()<skipClickUntil&&e.detail!==0){e.preventDefault();return}
   hideHelp()
   const el=e.target.closest('[data-do]')
+  if(!['sound','pause','leave','concede'].includes(el?.dataset.do))music.retry()
   if(el&&!el.disabled&&(!dialog||mod.contains(el)))route(el.dataset.do,el.dataset.v,el)
   else if(e.target.classList.contains('shade')&&!locked())dismiss()
 })
